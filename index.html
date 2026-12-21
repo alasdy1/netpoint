@@ -106,6 +106,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .btn-admin-toggle {
@@ -123,6 +124,17 @@
       background: rgba(16, 185, 129, 0.18);
       color: var(--success);
       border-color: var(--success);
+    }
+
+    .btn-logout {
+      background: rgba(239, 68, 68, 0.14);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.82rem;
     }
 
     .btn-cart {
@@ -516,6 +528,13 @@
       font-size: 0.95rem;
     }
 
+    .form-error {
+      color: var(--danger);
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+      display: none;
+    }
+
     .cart-item {
       display: flex;
       justify-content: space-between;
@@ -566,7 +585,8 @@
         </div>
       </a>
       <div class="header-actions">
-        <button class="btn-admin-toggle" id="adminToggleBtn" onclick="toggleAdminMode()">🔒 الإدارة</button>
+        <button class="btn-admin-toggle" id="adminToggleBtn" onclick="handleAdminButtonClick()">🔒 الإدارة</button>
+        <button class="btn-logout" id="logoutBtn" style="display:none;" onclick="logoutAdmin()">خروج</button>
         <button class="btn-cart" onclick="openCartModal()">
           🛒 السلة <span class="cart-count" id="cartCount">0</span>
         </button>
@@ -622,6 +642,28 @@
       للطلب والاستفسار: <a href="https://wa.me/9647748006111" target="_blank">07748006111 (واتساب)</a>
     </p>
   </footer>
+
+  <!-- Modal: Admin Auth Login -->
+  <div class="modal-overlay" id="adminLoginModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>تسجيل دخول الإدارة</h3>
+        <button class="close-btn" onclick="closeAdminLoginModal()">×</button>
+      </div>
+      <form onsubmit="submitAdminLogin(event)">
+        <div class="form-group">
+          <label>البريد الإلكتروني الإداري</label>
+          <input type="email" id="adminEmail" placeholder="admin@netpoint.iq" autocomplete="email" required>
+        </div>
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input type="password" id="adminPassword" placeholder="••••••••" autocomplete="current-password" required>
+        </div>
+        <div class="form-error" id="adminLoginError"></div>
+        <button type="submit" class="btn-primary" id="adminLoginBtn" style="width:100%;">تسجيل الدخول</button>
+      </form>
+    </div>
+  </div>
 
   <!-- Modal: Add / Edit Product -->
   <div class="modal-overlay" id="productModal">
@@ -680,10 +722,17 @@
   <script>
     const SUPABASE_URL = "https://zmrqlybxefclagtyeree.supabase.co";
     const SUPABASE_KEY = "sb_publishable_20rO4Hr47GQWatJWDudnbA_YiGvNIxa";
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    const ADMIN_CODE = "1234";
+    const ADMIN_USER_ID = "feb6f5c0-a281-4fc6-af65-05d6e7e47840";
     const WHATSAPP_NUMBER = "9647748006111";
+
+    // كائن Supabase الموحد الذي يرفق رمز الجلسة تلقائياً مع سياسات RLS
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true
+      }
+    });
+    const db = supabaseClient;
 
     const DEFAULT_PRODUCTS = [
       { id: 1, name: "راوتر TP-Link Archer AX72 Pro (Wi-Fi 6)", category: "الراوترات والشبكات", price: 145000, in_stock: true },
@@ -740,6 +789,7 @@
     let cart = JSON.parse(localStorage.getItem("netpoint_cart")) || [];
     let selectedCategory = "الكل";
     let isAdmin = false;
+    let currentSession = null;
 
     function setSyncPill(text, isLive = false) {
       const pill = document.getElementById("syncPill");
@@ -747,9 +797,119 @@
       pill.className = "sync-pill" + (isLive ? " live" : "");
     }
 
+    function applyAdminUI() {
+      const toggleBtn = document.getElementById("adminToggleBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const addBtn = document.getElementById("heroAddBtn");
+      const seedBtn = document.getElementById("seedBtn");
+
+      if (isAdmin) {
+        toggleBtn.textContent = "🔓 الإدارة مفعلة";
+        toggleBtn.classList.add("active");
+        logoutBtn.style.display = "inline-block";
+        addBtn.style.display = "inline-block";
+        seedBtn.style.display = "inline-block";
+      } else {
+        toggleBtn.textContent = "🔒 الإدارة";
+        toggleBtn.classList.remove("active");
+        logoutBtn.style.display = currentSession ? "inline-block" : "none";
+        addBtn.style.display = "none";
+        seedBtn.style.display = "none";
+      }
+      renderProducts();
+    }
+
+    async function syncAuthState() {
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error) {
+        console.error(error);
+        currentSession = null;
+        isAdmin = false;
+        applyAdminUI();
+        return;
+      }
+      currentSession = data.session;
+      isAdmin = Boolean(currentSession?.user?.id === ADMIN_USER_ID);
+      applyAdminUI();
+    }
+
+    async function handleAdminButtonClick() {
+      if (isAdmin && currentSession?.user?.id === ADMIN_USER_ID) {
+        openProductModal();
+        return;
+      }
+      openAdminLoginModal();
+    }
+
+    function openAdminLoginModal() {
+      const errEl = document.getElementById("adminLoginError");
+      errEl.style.display = "none";
+      errEl.textContent = "";
+      document.getElementById("adminLoginModal").classList.add("open");
+    }
+
+    function closeAdminLoginModal() {
+      document.getElementById("adminLoginModal").classList.remove("open");
+    }
+
+    async function submitAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("adminEmail").value.trim();
+      const password = document.getElementById("adminPassword").value;
+      const btn = document.getElementById("adminLoginBtn");
+      const errEl = document.getElementById("adminLoginError");
+
+      errEl.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "جاري التحقق...";
+
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+
+        if (data.user?.id !== ADMIN_USER_ID) {
+          await supabaseClient.auth.signOut();
+          throw new Error("هذا الحساب لا يملك صلاحيات الإدارة.");
+        }
+
+        currentSession = data.session;
+        isAdmin = true;
+        closeAdminLoginModal();
+        document.getElementById("adminPassword").value = "";
+        applyAdminUI();
+      } catch (err) {
+        errEl.textContent = err.message || "تعذّر تسجيل الدخول.";
+        errEl.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "تسجيل الدخول";
+      }
+    }
+
+    async function logoutAdmin() {
+      await supabaseClient.auth.signOut();
+      currentSession = null;
+      isAdmin = false;
+      applyAdminUI();
+    }
+
+    async function ensureAdminSession() {
+      const { data } = await supabaseClient.auth.getSession();
+      const session = data.session;
+      if (!session || session.user?.id !== ADMIN_USER_ID) {
+        isAdmin = false;
+        applyAdminUI();
+        openAdminLoginModal();
+        return false;
+      }
+      currentSession = session;
+      isAdmin = true;
+      return true;
+    }
+
     async function loadProducts() {
       try {
-        const { data, error } = await db
+        const { data, error } = await supabaseClient
           .from("products")
           .select("*")
           .order("id", { ascending: false });
@@ -761,7 +921,7 @@
           setSyncPill(`متصل بقاعدة البيانات مباشرة (${data.length} منتج)`, true);
         } else {
           products = DEFAULT_PRODUCTS;
-          setSyncPill("الجدول فارغ حالياً — اضغط الإدارة ثم (رفع الـ 48 منتجاً) لحفظها سحابياً", false);
+          setSyncPill("الجدول فارغ حالياً — سجل دخول الإدارة ثم اضغط (رفع الـ 48 منتجاً)", false);
         }
       } catch (err) {
         console.error(err);
@@ -772,13 +932,16 @@
     }
 
     async function seedDefaultProducts() {
-      if (!isAdmin) return;
+      if (!(await ensureAdminSession())) return;
       if (!confirm("هل تريد رفع الـ 48 منتجاً الافتراضية إلى قاعدة بيانات Supabase؟")) return;
+
       const btn = document.getElementById("seedBtn");
       btn.textContent = "جاري الرفع...";
       btn.disabled = true;
       try {
-        const { error } = await db.from("products").upsert(DEFAULT_PRODUCTS, { onConflict: "id" });
+        const { error } = await supabaseClient
+          .from("products")
+          .upsert(DEFAULT_PRODUCTS, { onConflict: "id" });
         if (error) throw error;
         alert("تم رفع جميع الـ 48 منتجاً إلى قاعدة البيانات بنجاح! الآن تظهر لكل الزبائن.");
         await loadProducts();
@@ -787,29 +950,6 @@
       } finally {
         btn.textContent = "⬆️ رفع الـ 48 منتج لقاعدة البيانات";
         btn.disabled = false;
-      }
-    }
-
-    function toggleAdminMode() {
-      if (isAdmin) {
-        isAdmin = false;
-        document.getElementById("adminToggleBtn").textContent = "🔒 الإدارة";
-        document.getElementById("adminToggleBtn").classList.remove("active");
-        document.getElementById("heroAddBtn").style.display = "none";
-        document.getElementById("seedBtn").style.display = "none";
-        renderProducts();
-        return;
-      }
-      const pass = prompt("أدخل رمز الإدارة لفتح التعديل والإضافة والحذف:");
-      if (pass === ADMIN_CODE) {
-        isAdmin = true;
-        document.getElementById("adminToggleBtn").textContent = "🔓 وضع الإدارة مفعل";
-        document.getElementById("adminToggleBtn").classList.add("active");
-        document.getElementById("heroAddBtn").style.display = "inline-block";
-        document.getElementById("seedBtn").style.display = "inline-block";
-        renderProducts();
-      } else if (pass !== null) {
-        alert("رمز الإدارة غير صحيح!");
       }
     }
 
@@ -866,12 +1006,12 @@
               </span>
             </div>
             <div class="card-actions">
-              <button class="btn-add" onclick="addToCart(${p.id})" ${!p.in_stock ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''}>
+              <button class="btn-add" onclick="addToCart(${JSON.stringify(p.id)})" ${!p.in_stock ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''}>
                 + أضف للسلة
               </button>
               ${isAdmin ? `
-                <button class="btn-edit" title="تعديل" onclick="openEditModal(${p.id})">✏️</button>
-                <button class="btn-del" title="حذف" onclick="deleteProduct(${p.id})">🗑</button>
+                <button class="btn-edit" title="تعديل" onclick="openEditModal(${JSON.stringify(p.id)})">✏️</button>
+                <button class="btn-del" title="حذف" onclick="deleteProduct(${JSON.stringify(p.id)})">🗑</button>
               ` : ''}
             </div>
           </div>
@@ -939,7 +1079,8 @@
       window.open(url, "_blank");
     }
 
-    function openProductModal() {
+    async function openProductModal() {
+      if (!(await ensureAdminSession())) return;
       document.getElementById("editProdId").value = "";
       document.getElementById("productModalTitle").textContent = "إضافة منتج جديد";
       document.getElementById("prodName").value = "";
@@ -949,10 +1090,11 @@
       document.getElementById("productModal").classList.add("open");
     }
 
-    function openEditModal(id) {
+    async function openEditModal(id) {
+      if (!(await ensureAdminSession())) return;
       const prod = products.find(p => p.id === id);
       if (!prod) return;
-      document.getElementById("editProdId").value = prod.id;
+      document.getElementById("editProdId").value = String(prod.id);
       document.getElementById("productModalTitle").textContent = "تعديل المنتج";
       document.getElementById("prodName").value = prod.name;
       document.getElementById("prodCat").value = prod.category;
@@ -967,7 +1109,8 @@
 
     async function saveProductForm(e) {
       e.preventDefault();
-      if (!isAdmin) return;
+      if (!(await ensureAdminSession())) return;
+
       const editId = document.getElementById("editProdId").value;
       const payload = {
         name: document.getElementById("prodName").value.trim(),
@@ -982,12 +1125,17 @@
 
       try {
         if (editId) {
-          const { error } = await db.from("products").update(payload).eq("id", Number(editId));
+          const parsedId = /^\d+$/.test(editId) ? Number(editId) : editId;
+          const { error } = await supabaseClient
+            .from("products")
+            .update(payload)
+            .eq("id", parsedId);
           if (error) throw error;
           alert("تم تحديث المنتج بنجاح للجميع!");
         } else {
-          payload.id = Date.now();
-          const { error } = await db.from("products").insert([payload]);
+          const { error } = await supabaseClient
+            .from("products")
+            .insert([payload]);
           if (error) throw error;
           alert("تمت إضافة المنتج بنجاح للجميع!");
         }
@@ -1002,10 +1150,13 @@
     }
 
     async function deleteProduct(id) {
-      if (!isAdmin) return;
+      if (!(await ensureAdminSession())) return;
       if (!confirm("هل أنت متأكد من حذف هذا المنتج نهائياً؟")) return;
       try {
-        const { error } = await db.from("products").delete().eq("id", id);
+        const { error } = await supabaseClient
+          .from("products")
+          .delete()
+          .eq("id", id);
         if (error) throw error;
         await loadProducts();
       } catch (err) {
@@ -1013,9 +1164,17 @@
       }
     }
 
+    supabaseClient.auth.onAuthStateChange((_event, session) => {
+      currentSession = session;
+      isAdmin = Boolean(session?.user?.id === ADMIN_USER_ID);
+      applyAdminUI();
+    });
+
     renderCategories();
     saveCart();
+    syncAuthState();
     loadProducts();
   </script>
 </body>
 </html>
+
