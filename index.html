@@ -110,6 +110,7 @@
     .form-error { color: var(--danger); font-size: 0.85rem; margin-bottom: 10px; display: none; }
     .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border-color); font-size: 0.92rem; }
     .cart-total { display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 800; margin: 16px 0; color: #38bdf8; }
+    .checkout-box { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-color); }
     footer { background: #040810; border-top: 1px solid var(--border-color); padding: 28px 20px; text-align: center; color: var(--text-muted); font-size: 0.9rem; }
     footer a { color: var(--accent-cyan); text-decoration: none; font-weight: 700; }
   </style>
@@ -235,7 +236,33 @@
       <div class="modal-header"><h3>سلة المشتريات</h3><button class="close-btn" onclick="closeCartModal()">×</button></div>
       <div id="cartItemsContainer"></div>
       <div class="cart-total"><span>المجموع الكلي:</span><span id="cartTotal">0 د.ع</span></div>
-      <button class="btn-primary" style="width:100%;" onclick="sendOrderWhatsApp()">إرسال الطلب عبر واتساب</button>
+
+      <div class="checkout-box">
+        <div class="form-group">
+          <label for="customerName">الاسم الكامل</label>
+          <input type="text" id="customerName" placeholder="مثال: أحمد العيساوي">
+        </div>
+        <div class="form-group">
+          <label for="customerPhone">رقم الهاتف</label>
+          <input type="tel" id="customerPhone" placeholder="مثال: 07700000000">
+        </div>
+        <div class="form-group">
+          <label for="customerAddress">العنوان / المنطقة</label>
+          <input type="text" id="customerAddress" placeholder="مثال: بغداد - مدينة الصدر">
+        </div>
+        <div class="form-group">
+          <label for="paymentMethod">طريقة الدفع المفضلة</label>
+          <select id="paymentMethod" onchange="togglePaymentNote()">
+            <option value="الدفع عند الاستلام (نقداً)">💵 الدفع عند الاستلام (نقداً)</option>
+            <option value="زين كاش (ZainCash)">📱 زين كاش (ZainCash)</option>
+            <option value="تحويل مصرفي / كي كارد (QiCard / MasterCard)">💳 تحويل مصرفي / كي كارد (QiCard / MasterCard)</option>
+          </select>
+          <div class="form-hint" id="paymentHint">تدفع المبلغ نقداً للمندوب عند استلام الطلب.</div>
+        </div>
+        <div class="form-error" id="cartOrderError"></div>
+      </div>
+
+      <button class="btn-primary" style="width:100%;" onclick="sendOrderWhatsApp()">إرسال الطلب وتفاصيل الدفع عبر واتساب</button>
     </div>
   </div>
 
@@ -249,7 +276,6 @@
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       auth: { persistSession: true, autoRefreshToken: true }
     });
-    const db = supabaseClient;
 
     const DEFAULT_PRODUCTS = [
       { id: 1, name: "راوتر TP-Link Archer AX72 Pro (Wi-Fi 6)", category: "الراوترات والشبكات", price: 145000, in_stock: true, stock: 10, images: [], perfume_specs: null },
@@ -552,10 +578,28 @@
       saveCart();
     }
 
+    function togglePaymentNote() {
+      const methodEl = document.getElementById("paymentMethod");
+      const hintEl = document.getElementById("paymentHint");
+      if (!methodEl || !hintEl) return;
+      const method = methodEl.value;
+      if (method.includes("زين كاش")) {
+        hintEl.textContent = "سيتم تزويدك برقم محفظة زين كاش في واتساب لإتمام التحويل.";
+      } else if (method.includes("كي كارد") || method.includes("تحويل")) {
+        hintEl.textContent = "سيتم تزويدك ببيانات البطاقة / التحويل في واتساب لتأكيد الدفع.";
+      } else {
+        hintEl.textContent = "تدفع المبلغ نقداً للمندوب عند استلام الطلب.";
+      }
+    }
+
     function openCartModal() {
       const container = document.getElementById("cartItemsContainer");
-      if (cart.length === 0) { container.innerHTML = `<p style="color:#94a3b8; text-align:center; padding:20px 0;">السلة فارغة حالياً.</p>`; document.getElementById("cartTotal").textContent = "0 د.ع"; }
-      else {
+      const errEl = document.getElementById("cartOrderError");
+      if (errEl) { errEl.style.display = "none"; errEl.textContent = ""; }
+      if (cart.length === 0) {
+        container.innerHTML = `<p style="color:#94a3b8; text-align:center; padding:20px 0;">السلة فارغة حالياً.</p>`;
+        document.getElementById("cartTotal").textContent = "0 د.ع";
+      } else {
         let total = 0;
         container.innerHTML = cart.map((item, idx) => {
           total += item.price * item.qty;
@@ -564,6 +608,7 @@
         }).join("");
         document.getElementById("cartTotal").textContent = formatPrice(total);
       }
+      togglePaymentNote();
       document.getElementById("cartModal").classList.add("open");
     }
 
@@ -572,6 +617,19 @@
 
     function sendOrderWhatsApp() {
       if (cart.length === 0) return;
+      const customerName = document.getElementById("customerName").value.trim();
+      const customerPhone = document.getElementById("customerPhone").value.trim();
+      const customerAddress = document.getElementById("customerAddress").value.trim();
+      const paymentMethod = document.getElementById("paymentMethod").value;
+      const errEl = document.getElementById("cartOrderError");
+
+      if (!customerName || !customerPhone || !customerAddress) {
+        errEl.textContent = "يرجى إدخال الاسم الكامل ورقم الهاتف والعنوان قبل إرسال الطلب.";
+        errEl.style.display = "block";
+        return;
+      }
+      errEl.style.display = "none";
+
       let text = "مرحباً متجر نيت بوينت | NetPoint، أود طلب المنتجات التالية:\n";
       let total = 0;
       cart.forEach(item => {
@@ -580,7 +638,16 @@
         const specsPart = item.category === "عطور" && item.perfume_specs ? ` [${item.perfume_specs}]` : "";
         text += `- ${item.name}${specsPart} (العدد: ${item.qty}) = ${formatPrice(sub)}\n`;
       });
+
       text += `\nالمجموع الكلي: ${formatPrice(total)}`;
+      text += `\nطريقة الدفع: ${paymentMethod}`;
+      text += `\nالاسم: ${customerName}`;
+      text += `\nرقم الهاتف: ${customerPhone}`;
+      text += `\nالعنوان: ${customerAddress}`;
+      if (!paymentMethod.includes("عند الاستلام")) {
+        text += `\n(أرجو تزويدي ببيانات التحويل لإتمام الدفع)`;
+      }
+
       window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank");
     }
 
