@@ -96,6 +96,7 @@
     .form-group input, .form-group select { width: 100%; background: var(--bg-dark); border: 1px solid var(--border-color); color: var(--text-main); padding: 10px 12px; border-radius: 10px; font-size: 0.95rem; }
     .form-hint { font-size: 0.76rem; color: var(--text-muted); margin-top: 4px; }
     .location-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .installer-box { background: rgba(14, 165, 233, 0.08); border: 1px solid rgba(14, 165, 233, 0.25); padding: 10px 12px; border-radius: 12px; }
     .images-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin-top: 8px; }
     .preview-item { position: relative; height: 76px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border-color); background: #060b14; }
     .preview-item img { width: 100%; height: 100%; object-fit: cover; }
@@ -248,6 +249,14 @@
         <div class="cart-total"><span>المجموع النهائي:</span><span id="cartTotal">0 د.ع</span></div>
       </div>
 
+      <div class="form-group installer-box" id="installerOptionGroup" style="display:none;">
+        <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; color:var(--text-main); font-weight:700;">
+          <input type="checkbox" id="needsInstallerCheckbox" onchange="toggleInstallerOption()" style="width:auto;">
+          🛠️ إضافة طلب منصب كاميرات (اختياري)
+        </label>
+        <div class="form-hint" id="installerHint">يتم الاتفاق على أجور التركيب حسب عدد النقاط والمسافة داخل بغداد.</div>
+      </div>
+
       <div class="checkout-box">
         <div class="form-group">
           <label for="customerName">الاسم الكامل</label>
@@ -292,6 +301,7 @@
     const WHATSAPP_NUMBER = "9647748006111";
     const STORAGE_BUCKET = "product-images";
     const BAGHDAD_DELIVERY_FEE = 5000;
+    const INSTALLER_CATEGORIES = ["كاميرات المراقبة", "أجهزة DVR"];
 
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       auth: { persistSession: true, autoRefreshToken: true }
@@ -357,6 +367,7 @@
     let galleryImages = [];
     let galleryIndex = 0;
     let customerLocationUrl = "";
+    let needsInstaller = false;
 
     function getStockCount(p) {
       if (typeof p?.stock === "number" && !Number.isNaN(p.stock)) return Math.max(0, Math.floor(p.stock));
@@ -617,6 +628,10 @@
       openCartModal();
     }
 
+    function toggleInstallerOption() {
+      needsInstaller = Boolean(document.getElementById("needsInstallerCheckbox")?.checked);
+    }
+
     function syncLocationUI() {
       const statusEl = document.getElementById("locationStatus");
       const clearBtn = document.getElementById("clearLocationBtn");
@@ -663,7 +678,7 @@
           statusEl.style.color = "var(--text-muted)";
           document.getElementById("clearLocationBtn").style.display = "none";
         },
-        { enableHighAccuracy: true, timeout: 10000 }
+        { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 }
       );
     }
 
@@ -713,6 +728,18 @@
         document.getElementById("cartDelivery").textContent = formatPrice(BAGHDAD_DELIVERY_FEE);
         document.getElementById("cartTotal").textContent = formatPrice(total);
       }
+
+      const hasCameraOrDvr = cart.some(item => INSTALLER_CATEGORIES.includes(item.category));
+      const installerGroup = document.getElementById("installerOptionGroup");
+      const installerCheckbox = document.getElementById("needsInstallerCheckbox");
+      if (!hasCameraOrDvr) {
+        needsInstaller = false;
+      }
+      if (installerGroup && installerCheckbox) {
+        installerGroup.style.display = hasCameraOrDvr ? "block" : "none";
+        installerCheckbox.checked = needsInstaller;
+      }
+
       syncLocationUI();
       togglePaymentNote();
       document.getElementById("cartModal").classList.add("open");
@@ -750,6 +777,10 @@
       text += `\nالتوصيل (بغداد فقط): ${formatPrice(BAGHDAD_DELIVERY_FEE)}`;
       text += `\nالمجموع النهائي: ${formatPrice(total)}`;
       text += `\nطريقة الدفع: ${paymentMethod}`;
+      const hasCameraOrDvr = cart.some(item => INSTALLER_CATEGORIES.includes(item.category));
+      if (hasCameraOrDvr && needsInstaller) {
+        text += `\nطلب منصب كاميرات: نعم (بالاتفاق / حسب المعاينة)`;
+      }
       text += `\nالاسم: ${customerName}`;
       text += `\nرقم الهاتف: ${customerPhone}`;
       text += `\nالعنوان: ${customerAddress}`;
