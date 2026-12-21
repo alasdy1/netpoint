@@ -72,7 +72,8 @@
     .product-no-img { color: var(--text-muted); font-size: 0.82rem; display: flex; flex-direction: column; align-items: center; gap: 4px; }
     .gallery-count-badge { position: absolute; bottom: 8px; left: 8px; background: rgba(6, 11, 20, 0.82); color: #fff; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.15); }
     .product-cat { font-size: 0.78rem; color: var(--accent-cyan); font-weight: 700; margin-bottom: 6px; }
-    .product-name { font-size: 1.02rem; font-weight: 700; margin-bottom: 10px; color: var(--text-main); cursor: pointer; }
+    .product-name { font-size: 1.02rem; font-weight: 700; margin-bottom: 6px; color: var(--text-main); cursor: pointer; }
+    .product-specs { font-size: 0.82rem; color: #cbd5e1; background: rgba(14, 165, 233, 0.08); border: 1px solid rgba(14, 165, 233, 0.22); border-radius: 8px; padding: 5px 9px; margin-bottom: 10px; }
     .product-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .product-price { font-size: 1.15rem; font-weight: 800; color: #38bdf8; }
     .stock-badge { font-size: 0.75rem; padding: 3px 8px; border-radius: 6px; font-weight: 700; }
@@ -112,7 +113,7 @@
     footer a { color: var(--accent-cyan); text-decoration: none; font-weight: 700; }
   </style>
 </head>
-  <body>
+<body>
   <div class="top-banner">⚡ توصيل سريع داخل بغداد وكافة المحافظات — ضمان حقيقي على جميع أجهزة الشبكات والإلكترونيات!</div>
 
   <header>
@@ -128,7 +129,7 @@
       </div>
     </div>
     <div class="search-bar">
-      <input type="text" id="searchInput" placeholder="ابحث عن منتج أو تصنيف (مثال: راوتر، TP-Link، كاميرا، DVR، مصباح)..." oninput="renderProducts()">
+      <input type="text" id="searchInput" placeholder="ابحث عن منتج أو تصنيف (مثال: راوتر، TP-Link، كاميرا، DVR، عطور)..." oninput="renderProducts()">
     </div>
   </header>
 
@@ -183,12 +184,18 @@
         <div class="form-group"><label>اسم المنتج</label><input type="text" id="prodName" placeholder="مثال: راوتر TP-Link AX12" required></div>
         <div class="form-group">
           <label>التصنيف</label>
-          <select id="prodCat">
+          <select id="prodCat" onchange="togglePerfumeSpecsField()">
             <option value="الراوترات والشبكات">الراوترات والشبكات</option>
             <option value="الإلكترونيات والإضاءة">الإلكترونيات والإضاءة</option>
             <option value="كاميرات المراقبة">كاميرات المراقبة</option>
             <option value="أجهزة DVR">أجهزة DVR</option>
+            <option value="عطور">عطور</option>
           </select>
+        </div>
+        <div class="form-group" id="perfumeSpecsGroup" style="display:none;">
+          <label>تفاصيل العطر (الحجم / التركيز / الثبات)</label>
+          <input type="text" id="prodPerfumeSpecs" placeholder="مثال: 100ml - Eau de Parfum">
+          <div class="form-hint">يُحفظ في عمود perfume_specs ويظهر لمنتجات قسم عطور فقط.</div>
         </div>
         <div class="form-group"><label>السعر (دينار عراقي)</label><input type="number" id="prodPrice" placeholder="50000" required></div>
         <div class="form-group">
@@ -218,6 +225,7 @@
         <button class="gallery-nav-btn next" id="galleryNextBtn" onclick="changeGalleryImage(1)">›</button>
       </div>
       <div class="gallery-thumbs" id="galleryThumbs"></div>
+      <div class="product-specs" id="gallerySpecs" style="display:none;"></div>
       <div class="product-meta"><div class="product-price" id="galleryPrice">0 د.ع</div><span class="stock-badge in-stock" id="galleryStock">متوفر</span></div>
       <button class="btn-primary" id="galleryAddBtn" style="width:100%;">+ أضف للسلة</button>
     </div>
@@ -245,54 +253,54 @@
     const db = supabaseClient;
 
     const DEFAULT_PRODUCTS = [
-      { id: 1, name: "راوتر TP-Link Archer AX72 Pro (Wi-Fi 6)", category: "الراوترات والشبكات", price: 145000, in_stock: true, images: [] },
-      { id: 2, name: "راوتر TP-Link Archer AX23 (AX1800)", category: "الراوترات والشبكات", price: 85000, in_stock: true, images: [] },
-      { id: 3, name: "راوتر TP-Link Archer AX12 (Wi-Fi 6)", category: "الراوترات والشبكات", price: 50000, in_stock: true, images: [] },
-      { id: 4, name: "راوتر TP-Link Archer AX10 (AX1500)", category: "الراوترات والشبكات", price: 65000, in_stock: true, images: [] },
-      { id: 5, name: "نظام Mesh Wi-Fi TP-Link Deco M4 (قطعتان)", category: "الراوترات والشبكات", price: 115000, in_stock: true, images: [] },
-      { id: 6, name: "راوتر TP-Link TL-WR840N (300Mbps)", category: "الراوترات والشبكات", price: 22000, in_stock: true, images: [] },
-      { id: 7, name: "راوتر TP-Link Archer C6 / C50 (AC1200)", category: "الراوترات والشبكات", price: 42000, in_stock: true, images: [] },
-      { id: 8, name: "راوتر ZTE F660 / F670 ألياف ضوئية (ONU)", category: "الراوترات والشبكات", price: 35000, in_stock: true, images: [] },
-      { id: 9, name: "راوتر Huawei HG8245H5 ألياف ضوئية (FTTH)", category: "الراوترات والشبكات", price: 38000, in_stock: true, images: [] },
-      { id: 10, name: "نانو ستيشن Ubiquiti NanoStation M5 / Loco", category: "الراوترات والشبكات", price: 95000, in_stock: true, images: [] },
-      { id: 11, name: "مقوي إشارة واي فاي TP-Link RE200 / Extender", category: "الراوترات والشبكات", price: 25000, in_stock: true, images: [] },
-      { id: 12, name: "سويتش شبكة TP-Link (5 بورت Gigabit)", category: "الراوترات والشبكات", price: 18000, in_stock: true, images: [] },
-      { id: 13, name: "سويتش شبكة TP-Link (8 بورت Gigabit)", category: "الراوترات والشبكات", price: 25000, in_stock: true, images: [] },
-      { id: 14, name: "كيبل شبكة خارجي Cat6 (رول / 305م)", category: "الراوترات والشبكات", price: 95000, in_stock: true, images: [] },
-      { id: 15, name: "رؤوس شبكة RJ45 مع كفرات حماية (علبة 100 قطعة)", category: "الراوترات والشبكات", price: 5000, in_stock: true, images: [] },
-      { id: 16, name: "كليبات تثبيت كيبل 12mm (كيس)", category: "الراوترات والشبكات", price: 2000, in_stock: true, images: [] },
-      { id: 17, name: "كيبل ألياف ضوئية Patch Cord SC/APC (3 متر)", category: "الراوترات والشبكات", price: 5000, in_stock: true, images: [] },
-      { id: 18, name: "أداة كبس فيش شبكة (Crimping Tool)", category: "الراوترات والشبكات", price: 12000, in_stock: true, images: [] },
-      { id: 19, name: "مصباح LED اقتصادي 20W", category: "الإلكترونيات والإضاءة", price: 2500, in_stock: true, images: [] },
-      { id: 20, name: "مصباح LED اقتصادي 40W", category: "الإلكترونيات والإضاءة", price: 4500, in_stock: true, images: [] },
-      { id: 21, name: "مصباح LED اقتصادي 60W", category: "الإلكترونيات والإضاءة", price: 7500, in_stock: true, images: [] },
-      { id: 22, name: "مصباح LED اقتصادي 80W", category: "الإلكترونيات والإضاءة", price: 10000, in_stock: true, images: [] },
-      { id: 23, name: "شريط إضاءة LED (ليد بروفايل / مخفي)", category: "الإلكترونيات والإضاءة", price: 12000, in_stock: true, images: [] },
-      { id: 24, name: "بلك / سوكيت كهرباء (أصلي)", category: "الإلكترونيات والإضاءة", price: 3000, in_stock: true, images: [] },
-      { id: 25, name: "جهاز حماية فولتية للسبلت", category: "الإلكترونيات والإضاءة", price: 15000, in_stock: true, images: [] },
-      { id: 26, name: "تقسيم كهرباء متعدد المخارج (مع USB)", category: "الإلكترونيات والإضاءة", price: 8000, in_stock: true, images: [] },
-      { id: 27, name: "كيبل HDMI 4K عالي السرعة (3 متر)", category: "الإلكترونيات والإضاءة", price: 6000, in_stock: true, images: [] },
-      { id: 28, name: "محول كهرباء / شاحن راوتر 12V 2A", category: "الإلكترونيات والإضاءة", price: 5000, in_stock: true, images: [] },
-      { id: 29, name: "موزع طاقة صغير للراوتر (Mini UPS 12V)", category: "الإلكترونيات والإضاءة", price: 32000, in_stock: true, images: [] },
-      { id: 30, name: "فأرة ولاسلكية / كيبورد لاسلكي (كومبو)", category: "الإلكترونيات والإضاءة", price: 18000, in_stock: true, images: [] },
-      { id: 31, name: "فلاش ميموري USB 3.0 (64GB)", category: "الإلكترونيات والإضاءة", price: 10000, in_stock: true, images: [] },
-      { id: 32, name: "كاميرا مراقبة خارجية Bullet HD/2MP", category: "كاميرات المراقبة", price: 30000, in_stock: true, images: [] },
-      { id: 33, name: "كاميرا مراقبة خارجية 5MP رؤية ليلية ملونة (ColorVu)", category: "كاميرات المراقبة", price: 55000, in_stock: true, images: [] },
-      { id: 34, name: "كاميرا مراقبة داخلية Dome (قبة 2MP)", category: "كاميرات المراقبة", price: 25000, in_stock: true, images: [] },
-      { id: 35, name: "كاميرا IP واي فاي داخلية متحركة (360°)", category: "كاميرات المراقبة", price: 45000, in_stock: true, images: [] },
-      { id: 36, name: "كاميرا مراقبة بالطاقة الشمسية 4G", category: "كاميرات المراقبة", price: 160000, in_stock: true, images: [] },
-      { id: 37, name: "كاميرا IP خارجية 4MP (PoE)", category: "كاميرات المراقبة", price: 68000, in_stock: true, images: [] },
-      { id: 38, name: "بور سبلاي كاميرات (10A معدني)", category: "كاميرات المراقبة", price: 12000, in_stock: true, images: [] },
-      { id: 39, name: "كيبل كاميرات RG59 + بور (بالرول 100م)", category: "كاميرات المراقبة", price: 45000, in_stock: true, images: [] },
-      { id: 40, name: "وصلات BNC + DC أصلية للكاميرات", category: "كاميرات المراقبة", price: 1500, in_stock: true, images: [] },
-      { id: 41, name: "جهاز تسجيل DVR 4 قنوات (4CH)", category: "أجهزة DVR", price: 145000, in_stock: true, images: [] },
-      { id: 42, name: "جهاز تسجيل DVR 8 قنوات (8CH)", category: "أجهزة DVR", price: 195000, in_stock: true, images: [] },
-      { id: 43, name: "جهاز تسجيل DVR 16 قناة (16CH)", category: "أجهزة DVR", price: 280000, in_stock: true, images: [] },
-      { id: 44, name: "جهاز تسجيل شبكي NVR 8 قنوات (4K)", category: "أجهزة DVR", price: 210000, in_stock: true, images: [] },
-      { id: 45, name: "جهاز تسجيل شبكي NVR 16 قناة (4K)", category: "أجهزة DVR", price: 245000, in_stock: true, images: [] },
-      { id: 46, name: "هارد ديسك مخصص للمراقبة (1TB WD Purple)", category: "أجهزة DVR", price: 65000, in_stock: true, images: [] },
-      { id: 47, name: "هارد ديسك مخصص للمراقبة (2TB WD Purple)", category: "أجهزة DVR", price: 95000, in_stock: true, images: [] },
-      { id: 48, name: "صندوق حماية حديدي لأجهزة DVR", category: "أجهزة DVR", price: 25000, in_stock: true, images: [] }
+      { id: 1, name: "راوتر TP-Link Archer AX72 Pro (Wi-Fi 6)", category: "الراوترات والشبكات", price: 145000, in_stock: true, images: [], perfume_specs: null },
+      { id: 2, name: "راوتر TP-Link Archer AX23 (AX1800)", category: "الراوترات والشبكات", price: 85000, in_stock: true, images: [], perfume_specs: null },
+      { id: 3, name: "راوتر TP-Link Archer AX12 (Wi-Fi 6)", category: "الراوترات والشبكات", price: 50000, in_stock: true, images: [], perfume_specs: null },
+      { id: 4, name: "راوتر TP-Link Archer AX10 (AX1500)", category: "الراوترات والشبكات", price: 65000, in_stock: true, images: [], perfume_specs: null },
+      { id: 5, name: "نظام Mesh Wi-Fi TP-Link Deco M4 (قطعتان)", category: "الراوترات والشبكات", price: 115000, in_stock: true, images: [], perfume_specs: null },
+      { id: 6, name: "راوتر TP-Link TL-WR840N (300Mbps)", category: "الراوترات والشبكات", price: 22000, in_stock: true, images: [], perfume_specs: null },
+      { id: 7, name: "راوتر TP-Link Archer C6 / C50 (AC1200)", category: "الراوترات والشبكات", price: 42000, in_stock: true, images: [], perfume_specs: null },
+      { id: 8, name: "راوتر ZTE F660 / F670 ألياف ضوئية (ONU)", category: "الراوترات والشبكات", price: 35000, in_stock: true, images: [], perfume_specs: null },
+      { id: 9, name: "راوتر Huawei HG8245H5 ألياف ضوئية (FTTH)", category: "الراوترات والشبكات", price: 38000, in_stock: true, images: [], perfume_specs: null },
+      { id: 10, name: "نانو ستيشن Ubiquiti NanoStation M5 / Loco", category: "الراوترات والشبكات", price: 95000, in_stock: true, images: [], perfume_specs: null },
+      { id: 11, name: "مقوي إشارة واي فاي TP-Link RE200 / Extender", category: "الراوترات والشبكات", price: 25000, in_stock: true, images: [], perfume_specs: null },
+      { id: 12, name: "سويتش شبكة TP-Link (5 بورت Gigabit)", category: "الراوترات والشبكات", price: 18000, in_stock: true, images: [], perfume_specs: null },
+      { id: 13, name: "سويتش شبكة TP-Link (8 بورت Gigabit)", category: "الراوترات والشبكات", price: 25000, in_stock: true, images: [], perfume_specs: null },
+      { id: 14, name: "كيبل شبكة خارجي Cat6 (رول / 305م)", category: "الراوترات والشبكات", price: 95000, in_stock: true, images: [], perfume_specs: null },
+      { id: 15, name: "رؤوس شبكة RJ45 مع كفرات حماية (علبة 100 قطعة)", category: "الراوترات والشبكات", price: 5000, in_stock: true, images: [], perfume_specs: null },
+      { id: 16, name: "كليبات تثبيت كيبل 12mm (كيس)", category: "الراوترات والشبكات", price: 2000, in_stock: true, images: [], perfume_specs: null },
+      { id: 17, name: "كيبل ألياف ضوئية Patch Cord SC/APC (3 متر)", category: "الراوترات والشبكات", price: 5000, in_stock: true, images: [], perfume_specs: null },
+      { id: 18, name: "أداة كبس فيش شبكة (Crimping Tool)", category: "الراوترات والشبكات", price: 12000, in_stock: true, images: [], perfume_specs: null },
+      { id: 19, name: "مصباح LED اقتصادي 20W", category: "الإلكترونيات والإضاءة", price: 2500, in_stock: true, images: [], perfume_specs: null },
+      { id: 20, name: "مصباح LED اقتصادي 40W", category: "الإلكترونيات والإضاءة", price: 4500, in_stock: true, images: [], perfume_specs: null },
+      { id: 21, name: "مصباح LED اقتصادي 60W", category: "الإلكترونيات والإضاءة", price: 7500, in_stock: true, images: [], perfume_specs: null },
+      { id: 22, name: "مصباح LED اقتصادي 80W", category: "الإلكترونيات والإضاءة", price: 10000, in_stock: true, images: [], perfume_specs: null },
+      { id: 23, name: "شريط إضاءة LED (ليد بروفايل / مخفي)", category: "الإلكترونيات والإضاءة", price: 12000, in_stock: true, images: [], perfume_specs: null },
+      { id: 24, name: "بلك / سوكيت كهرباء (أصلي)", category: "الإلكترونيات والإضاءة", price: 3000, in_stock: true, images: [], perfume_specs: null },
+      { id: 25, name: "جهاز حماية فولتية للسبلت", category: "الإلكترونيات والإضاءة", price: 15000, in_stock: true, images: [], perfume_specs: null },
+      { id: 26, name: "تقسيم كهرباء متعدد المخارج (مع USB)", category: "الإلكترونيات والإضاءة", price: 8000, in_stock: true, images: [], perfume_specs: null },
+      { id: 27, name: "كيبل HDMI 4K عالي السرعة (3 متر)", category: "الإلكترونيات والإضاءة", price: 6000, in_stock: true, images: [], perfume_specs: null },
+      { id: 28, name: "محول كهرباء / شاحن راوتر 12V 2A", category: "الإلكترونيات والإضاءة", price: 5000, in_stock: true, images: [], perfume_specs: null },
+      { id: 29, name: "موزع طاقة صغير للراوتر (Mini UPS 12V)", category: "الإلكترونيات والإضاءة", price: 32000, in_stock: true, images: [], perfume_specs: null },
+      { id: 30, name: "فأرة ولاسلكية / كيبورد لاسلكي (كومبو)", category: "الإلكترونيات والإضاءة", price: 18000, in_stock: true, images: [], perfume_specs: null },
+      { id: 31, name: "فلاش ميموري USB 3.0 (64GB)", category: "الإلكترونيات والإضاءة", price: 10000, in_stock: true, images: [], perfume_specs: null },
+      { id: 32, name: "كاميرا مراقبة خارجية Bullet HD/2MP", category: "كاميرات المراقبة", price: 30000, in_stock: true, images: [], perfume_specs: null },
+      { id: 33, name: "كاميرا مراقبة خارجية 5MP رؤية ليلية ملونة (ColorVu)", category: "كاميرات المراقبة", price: 55000, in_stock: true, images: [], perfume_specs: null },
+      { id: 34, name: "كاميرا مراقبة داخلية Dome (قبة 2MP)", category: "كاميرات المراقبة", price: 25000, in_stock: true, images: [], perfume_specs: null },
+      { id: 35, name: "كاميرا IP واي فاي داخلية متحركة (360°)", category: "كاميرات المراقبة", price: 45000, in_stock: true, images: [], perfume_specs: null },
+      { id: 36, name: "كاميرا مراقبة بالطاقة الشمسية 4G", category: "كاميرات المراقبة", price: 160000, in_stock: true, images: [], perfume_specs: null },
+      { id: 37, name: "كاميرا IP خارجية 4MP (PoE)", category: "كاميرات المراقبة", price: 68000, in_stock: true, images: [], perfume_specs: null },
+      { id: 38, name: "بور سبلاي كاميرات (10A معدني)", category: "كاميرات المراقبة", price: 12000, in_stock: true, images: [], perfume_specs: null },
+      { id: 39, name: "كيبل كاميرات RG59 + بور (بالرول 100م)", category: "كاميرات المراقبة", price: 45000, in_stock: true, images: [], perfume_specs: null },
+      { id: 40, name: "وصلات BNC + DC أصلية للكاميرات", category: "كاميرات المراقبة", price: 1500, in_stock: true, images: [], perfume_specs: null },
+      { id: 41, name: "جهاز تسجيل DVR 4 قنوات (4CH)", category: "أجهزة DVR", price: 145000, in_stock: true, images: [], perfume_specs: null },
+      { id: 42, name: "جهاز تسجيل DVR 8 قنوات (8CH)", category: "أجهزة DVR", price: 195000, in_stock: true, images: [], perfume_specs: null },
+      { id: 43, name: "جهاز تسجيل DVR 16 قناة (16CH)", category: "أجهزة DVR", price: 280000, in_stock: true, images: [], perfume_specs: null },
+      { id: 44, name: "جهاز تسجيل شبكي NVR 8 قنوات (4K)", category: "أجهزة DVR", price: 210000, in_stock: true, images: [], perfume_specs: null },
+      { id: 45, name: "جهاز تسجيل شبكي NVR 16 قناة (4K)", category: "أجهزة DVR", price: 245000, in_stock: true, images: [], perfume_specs: null },
+      { id: 46, name: "هارد ديسك مخصص للمراقبة (1TB WD Purple)", category: "أجهزة DVR", price: 65000, in_stock: true, images: [], perfume_specs: null },
+      { id: 47, name: "هارد ديسك مخصص للمراقبة (2TB WD Purple)", category: "أجهزة DVR", price: 95000, in_stock: true, images: [], perfume_specs: null },
+      { id: 48, name: "صندوق حماية حديدي لأجهزة DVR", category: "أجهزة DVR", price: 25000, in_stock: true, images: [], perfume_specs: null }
     ];
 
     let products = [];
@@ -303,6 +311,20 @@
     let currentEditImages = [];
     let galleryImages = [];
     let galleryIndex = 0;
+
+    function getPerfumeSpecs(p) {
+      if (!p || p.category !== "عطور") return "";
+      return typeof p.perfume_specs === "string" ? p.perfume_specs.trim() : "";
+    }
+
+    function togglePerfumeSpecsField() {
+      const cat = document.getElementById("prodCat").value;
+      const group = document.getElementById("perfumeSpecsGroup");
+      const input = document.getElementById("prodPerfumeSpecs");
+      const isPerfume = cat === "عطور";
+      group.style.display = isPerfume ? "block" : "none";
+      if (!isPerfume) input.value = "";
+    }
 
     function getProductImages(p) {
       if (Array.isArray(p.images)) return p.images.filter(Boolean);
@@ -412,7 +434,7 @@
     function formatPrice(price) { return Number(price).toLocaleString("en-US") + " د.ع"; }
 
     function renderCategories() {
-      const cats = ["الكل", "الراوترات والشبكات", "الإلكترونيات والإضاءة", "كاميرات المراقبة", "أجهزة DVR"];
+      const cats = ["الكل", "الراوترات والشبكات", "الإلكترونيات والإضاءة", "كاميرات المراقبة", "أجهزة DVR", "عطور"];
       document.getElementById("categoryButtons").innerHTML = cats.map(c => `<button class="cat-btn ${selectedCategory === c ? 'active' : ''}" onclick="setCategory('${c}')">${c}</button>`).join("");
     }
 
@@ -420,12 +442,17 @@
 
     function renderProducts() {
       const query = document.getElementById("searchInput").value.trim().toLowerCase();
-      const filtered = products.filter(p => (selectedCategory === "الكل" || p.category === selectedCategory) && (p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query)));
+      const filtered = products.filter(p => {
+        const specs = getPerfumeSpecs(p).toLowerCase();
+        return (selectedCategory === "الكل" || p.category === selectedCategory) &&
+          (p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query) || specs.includes(query));
+      });
       document.getElementById("productsCount").textContent = filtered.length;
       const grid = document.getElementById("productsGrid");
       if (filtered.length === 0) { grid.innerHTML = `<p style="color:#94a3b8; grid-column:1/-1; text-align:center; padding:30px 0;">لا توجد منتجات مطابقة لبحثك.</p>`; return; }
       grid.innerHTML = filtered.map(p => {
         const imgs = getProductImages(p);
+        const specs = getPerfumeSpecs(p);
         return `
         <div class="product-card">
           <div>
@@ -435,6 +462,7 @@
             </div>
             <div class="product-cat">${p.category}</div>
             <div class="product-name" onclick="openGalleryModal(${JSON.stringify(p.id)})">${p.name}</div>
+            ${specs ? `<div class="product-specs">🧴 ${specs}</div>` : ''}
           </div>
           <div>
             <div class="product-meta">
@@ -458,6 +486,10 @@
       galleryImages = imgs; galleryIndex = 0;
       document.getElementById("galleryTitle").textContent = prod.name;
       document.getElementById("galleryPrice").textContent = formatPrice(prod.price);
+      const specsEl = document.getElementById("gallerySpecs");
+      const specs = getPerfumeSpecs(prod);
+      if (specs) { specsEl.textContent = `🧴 المواصفات: ${specs}`; specsEl.style.display = "block"; }
+      else { specsEl.textContent = ""; specsEl.style.display = "none"; }
       const stockEl = document.getElementById("galleryStock");
       stockEl.textContent = prod.in_stock ? "متوفر" : "نفد";
       stockEl.className = "stock-badge " + (prod.in_stock ? "in-stock" : "out-stock");
@@ -483,8 +515,9 @@
     function addToCart(id) {
       const prod = products.find(p => p.id === id);
       if (!prod) return;
-      const existing = cart.find(i => i.id === id);
-      if (existing) existing.qty += 1; else cart.push({ ...prod, qty: 1 });
+      const specs = getPerfumeSpecs(prod);
+      const existing = cart.find(i => i.id === id && (i.perfume_specs || "") === specs);
+      if (existing) existing.qty += 1; else cart.push({ ...prod, perfume_specs: specs || null, qty: 1 });
       saveCart();
     }
 
@@ -493,7 +526,11 @@
       if (cart.length === 0) { container.innerHTML = `<p style="color:#94a3b8; text-align:center; padding:20px 0;">السلة فارغة حالياً.</p>`; document.getElementById("cartTotal").textContent = "0 د.ع"; }
       else {
         let total = 0;
-        container.innerHTML = cart.map((item, idx) => { total += item.price * item.qty; return `<div class="cart-item"><div><strong>${item.name}</strong><br><span style="color:#94a3b8;">${formatPrice(item.price)} × ${item.qty}</span></div><button class="btn-del" onclick="removeFromCart(${idx})">×</button></div>`; }).join("");
+        container.innerHTML = cart.map((item, idx) => {
+          total += item.price * item.qty;
+          const specsLine = item.category === "عطور" && item.perfume_specs ? `<br><small style="color:#38bdf8;">🧴 ${item.perfume_specs}</small>` : "";
+          return `<div class="cart-item"><div><strong>${item.name}</strong>${specsLine}<br><span style="color:#94a3b8;">${formatPrice(item.price)} × ${item.qty}</span></div><button class="btn-del" onclick="removeFromCart(${idx})">×</button></div>`;
+        }).join("");
         document.getElementById("cartTotal").textContent = formatPrice(total);
       }
       document.getElementById("cartModal").classList.add("open");
@@ -506,7 +543,12 @@
       if (cart.length === 0) return;
       let text = "مرحباً متجر نيت بوينت | NetPoint، أود طلب المنتجات التالية:\n";
       let total = 0;
-      cart.forEach(item => { const sub = item.price * item.qty; total += sub; text += `- ${item.name} (العدد: ${item.qty}) = ${formatPrice(sub)}\n`; });
+      cart.forEach(item => {
+        const sub = item.price * item.qty;
+        total += sub;
+        const specsPart = item.category === "عطور" && item.perfume_specs ? ` [${item.perfume_specs}]` : "";
+        text += `- ${item.name}${specsPart} (العدد: ${item.qty}) = ${formatPrice(sub)}\n`;
+      });
       text += `\nالمجموع الكلي: ${formatPrice(total)}`;
       window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank");
     }
@@ -536,8 +578,10 @@
       if (!(await ensureAdminSession())) return;
       document.getElementById("editProdId").value = ""; document.getElementById("productModalTitle").textContent = "إضافة منتج جديد";
       document.getElementById("prodName").value = ""; document.getElementById("prodCat").value = "الراوترات والشبكات";
+      document.getElementById("prodPerfumeSpecs").value = "";
       document.getElementById("prodPrice").value = ""; document.getElementById("prodStock").value = "true";
       document.getElementById("prodImagesInput").value = ""; currentEditImages = []; renderExistingImagesPreview();
+      togglePerfumeSpecsField();
       document.getElementById("productModal").classList.add("open");
     }
 
@@ -547,8 +591,10 @@
       if (!prod) return;
       document.getElementById("editProdId").value = String(prod.id); document.getElementById("productModalTitle").textContent = "تعديل المنتج";
       document.getElementById("prodName").value = prod.name; document.getElementById("prodCat").value = prod.category;
+      document.getElementById("prodPerfumeSpecs").value = getPerfumeSpecs(prod);
       document.getElementById("prodPrice").value = prod.price; document.getElementById("prodStock").value = String(prod.in_stock);
       document.getElementById("prodImagesInput").value = ""; currentEditImages = [...getProductImages(prod)]; renderExistingImagesPreview();
+      togglePerfumeSpecsField();
       document.getElementById("productModal").classList.add("open");
     }
 
@@ -567,12 +613,15 @@
           const folder = editId ? `prod-${editId}` : `new-${Date.now()}`;
           finalImages = [...finalImages, ...(await uploadProductImages(files, folder))];
         }
+        const category = document.getElementById("prodCat").value;
+        const perfumeSpecsRaw = document.getElementById("prodPerfumeSpecs").value.trim();
         const payload = {
           name: document.getElementById("prodName").value.trim(),
-          category: document.getElementById("prodCat").value,
+          category,
           price: Number(document.getElementById("prodPrice").value),
           in_stock: document.getElementById("prodStock").value === "true",
-          images: finalImages
+          images: finalImages,
+          perfume_specs: category === "عطور" ? (perfumeSpecsRaw || null) : null
         };
         if (editId) {
           const parsedId = /^\d+$/.test(editId) ? Number(editId) : editId;
@@ -601,4 +650,3 @@
   </script>
 </body>
 </html>
-
