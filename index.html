@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نيت بوينت | NetPoint — متجرك الموثوق للشبكات والإلكترونيات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-dark: #060b14;
+      --bg-card: #0d1626;
+      --bg-card-hover: #122038;
+      --border-color: #1c2e4a;
+      --accent-blue: #0ea5e9;
+      --accent-cyan: #06b6d4;
+      --accent-gradient: linear-gradient(135deg, #0ea5e9, #2563eb);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .top-banner {
+      background: linear-gradient(90deg, #0284c7, #06b6d4, #2563eb);
+      color: #fff;
+      text-align: center;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    header {
+      background: rgba(6, 11, 20, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 12px 20px;
+    }
+
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--accent-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.4);
+    }
+
+    .brand-text h1 {
+      font-size: 1.25rem;
+      line-height: 1.1;
+      font-weight: 800;
+    }
+
+    .brand-text span {
+      font-size: 0.72rem;
+      color: var(--accent-cyan);
+      letter-spacing: 1px;
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-admin-toggle {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .btn-admin-toggle.active {
+      background: rgba(16, 185, 129, 0.18);
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    .btn-cart {
+      background: var(--accent-gradient);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .cart-count {
+      background: #060b14;
+      color: #fff;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+    }
+
+    .search-bar {
+      width: 100%;
+      max-width: 1200px;
+      margin: 10px auto 0;
+    }
+
+    .search-bar input {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-bar input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .hero {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px 26px;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(14, 165, 233, 0.35);
+      color: var(--accent-cyan);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .hero h2 {
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 12px;
+    }
+
+    .hero h2 span {
+      background: linear-gradient(90deg, #38bdf8, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      max-width: 680px;
+      margin: 0 auto 22px;
+      font-size: 0.98rem;
+    }
+
+    .hero-buttons {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: var(--accent-gradient);
+      color: #fff;
+      border: none;
+      padding: 11px 24px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 11px 22px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sync-status {
+      max-width: 1200px;
+      margin: 0 auto 16px;
+      padding: 0 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .sync-pill {
+      font-size: 0.8rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(14, 165, 233, 0.3);
+      color: #7dd3fc;
+    }
+
+    .sync-pill.live {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: var(--success);
+    }
+
+    .features {
+      max-width: 1200px;
+      margin: 0 auto 36px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .feature-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .feature-box h4 {
+      font-size: 0.98rem;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+
+    .feature-box p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .categories {
+      max-width: 1200px;
+      margin: 10px auto 22px;
+      padding: 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .cat-btn {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .cat-btn.active,
+    .cat-btn:hover {
+      background: var(--accent-blue);
+      color: #fff;
+      border-color: var(--accent-blue);
+    }
+
+    .products-section {
+      max-width: 1200px;
+      margin: 0 auto 60px;
+      padding: 0 20px;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .section-title h3 {
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .product-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .product-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-blue);
+      background: var(--bg-card-hover);
+    }
+
+    .product-cat {
+      font-size: 0.78rem;
+      color: var(--accent-cyan);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .product-name {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+
+    .product-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .product-price {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #38bdf8;
+    }
+
+    .stock-badge {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .in-stock {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+    }
+
+    .out-stock {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-add {
+      flex: 1;
+      background: rgba(14, 165, 233, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(14, 165, 233, 0.4);
+      padding: 9px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+
+    .btn-add:hover {
+      background: var(--accent-blue);
+      color: #fff;
+    }
+
+    .btn-edit {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--warning);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 9px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .btn-del {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 9px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #0d1626;
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 460px;
+      padding: 22px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h3 {
+      font-size: 1.2rem;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.92rem;
+    }
+
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin: 16px 0;
+      color: #38bdf8;
+    }
+
+    footer {
+      background: #040810;
+      border-top: 1px solid var(--border-color);
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    footer a {
+      color: var(--accent-cyan);
+      text-decoration: none;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-banner">
+    ⚡ توصيل سريع داخل بغداد وكافة المحافظات — ضمان حقيقي على جميع أجهزة الشبكات والإلكترونيات!
+  </div>
+
+  <header>
+    <div class="header-container">
+      <a href="#" class="brand">
+        <div class="brand-icon">N</div>
+        <div class="brand-text">
+          <h1>نيت بوينت</h1>
+          <span>NETPOINT</span>
+        </div>
+      </a>
+      <div class="header-actions">
+        <button class="btn-admin-toggle" id="adminToggleBtn" onclick="toggleAdminMode()">🔒 الإدارة</button>
+        <button class="btn-cart" onclick="openCartModal()">
+          🛒 السلة <span class="cart-count" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="ابحث عن منتج أو تصنيف (مثال: راوتر، TP-Link، كاميرا، DVR، مصباح)..." oninput="renderProducts()">
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-badge">نيت بوينت | NetPoint — متجرك الموثوق</div>
+    <h2>نقطتك الأولى لعالم <span>الشبكات والإلكترونيات</span></h2>
+    <p>نوفر لك أحدث أجهزة الراوتر ومقويات الإشارة، مستلزمات الكهرباء والإضاءة، كاميرات المراقبة وأجهزة DVR الأصلية بأسعار تنافسية وتوصيل سريع إلى باب منزلك.</p>
+    <div class="hero-buttons">
+      <a href="#products" class="btn-primary">تصفح المنتجات</a>
+      <button class="btn-secondary" id="heroAddBtn" style="display:none;" onclick="openProductModal()">+ إضافة منتج جديد</button>
+      <button class="btn-secondary" id="seedBtn" style="display:none;" onclick="seedDefaultProducts()">⬆️ رفع الـ 48 منتج لقاعدة البيانات</button>
+    </div>
+  </section>
+
+  <div class="sync-status">
+    <span class="sync-pill" id="syncPill">جاري الاتصال بقاعدة البيانات...</span>
+  </div>
+
+  <section class="features">
+    <div class="feature-box">
+      <h4>🚚 توصيل سريع داخل بغداد والمحافظات</h4>
+      <p>خدمة شحن آمنة وسريعة والدفع عند الاستلام.</p>
+    </div>
+    <div class="feature-box">
+      <h4>✅ أجهزة أصلية وضمان حقيقي</h4>
+      <p>جودة مضمونة في الراوترات والكاميرات وأجهزة التسجيل.</p>
+    </div>
+    <div class="feature-box">
+      <h4>💬 طلب مباشر عبر واتساب</h4>
+      <p>للاستفسار والطلب السريع: 07748006111</p>
+    </div>
+  </section>
+
+  <div class="categories" id="categoryButtons"></div>
+
+  <section class="products-section" id="products">
+    <div class="section-title">
+      <h3>المنتجات المتوفرة (<span id="productsCount">0</span>)</h3>
+    </div>
+    <div class="products-grid" id="productsGrid"></div>
+  </section>
+
+  <footer>
+    <p>جميع الحقوق محفوظة © 2026 <strong>نيت بوينت | NetPoint</strong></p>
+    <p style="margin-top:6px;">
+      للطلب والاستفسار: <a href="https://wa.me/9647748006111" target="_blank">07748006111 (واتساب)</a>
+    </p>
+  </footer>
+
+  <!-- Modal: Add / Edit Product -->
+  <div class="modal-overlay" id="productModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="productModalTitle">إضافة منتج جديد</h3>
+        <button class="close-btn" onclick="closeProductModal()">×</button>
+      </div>
+      <form onsubmit="saveProductForm(event)">
+        <input type="hidden" id="editProdId" value="">
+        <div class="form-group">
+          <label>اسم المنتج</label>
+          <input type="text" id="prodName" placeholder="مثال: راوتر TP-Link AX12" required>
+        </div>
+        <div class="form-group">
+          <label>التصنيف</label>
+          <select id="prodCat">
+            <option value="الراوترات والشبكات">الراوترات والشبكات</option>
+            <option value="الإلكترونيات والإضاءة">الإلكترونيات والإضاءة</option>
+            <option value="كاميرات المراقبة">كاميرات المراقبة</option>
+            <option value="أجهزة DVR">أجهزة DVR</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>السعر (دينار عراقي)</label>
+          <input type="number" id="prodPrice" placeholder="50000" required>
+        </div>
+        <div class="form-group">
+          <label>حالة التوفر</label>
+          <select id="prodStock">
+            <option value="true">متوفر</option>
+            <option value="false">غير متوفر حالياً</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary" id="saveProdBtn" style="width:100%; margin-top:8px;">حفظ المنتج في قاعدة البيانات</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Cart -->
+  <div class="modal-overlay" id="cartModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>سلة المشتريات</h3>
+        <button class="close-btn" onclick="closeCartModal()">×</button>
+      </div>
+      <div id="cartItemsContainer"></div>
+      <div class="cart-total">
+        <span>المجموع الكلي:</span>
+        <span id="cartTotal">0 د.ع</span>
+      </div>
+      <button class="btn-primary" style="width:100%;" onclick="sendOrderWhatsApp()">إرسال الطلب عبر واتساب</button>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://zmrqlybxefclagtyeree.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_20rO4Hr47GQWatJWDudnbA_YiGvNIxa";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const ADMIN_CODE = "1234";
+    const WHATSAPP_NUMBER = "9647748006111";
+
+    const DEFAULT_PRODUCTS = [
+      { id: 1, name: "راوتر TP-Link Archer AX72 Pro (Wi-Fi 6)", category: "الراوترات والشبكات", price: 145000, in_stock: true },
+      { id: 2, name: "راوتر TP-Link Archer AX23 (AX1800)", category: "الراوترات والشبكات", price: 85000, in_stock: true },
+      { id: 3, name: "راوتر TP-Link Archer AX12 (Wi-Fi 6)", category: "الراوترات والشبكات", price: 50000, in_stock: true },
+      { id: 4, name: "راوتر TP-Link Archer AX10 (AX1500)", category: "الراوترات والشبكات", price: 65000, in_stock: true },
+      { id: 5, name: "نظام Mesh Wi-Fi TP-Link Deco M4 (قطعتان)", category: "الراوترات والشبكات", price: 115000, in_stock: true },
+      { id: 6, name: "راوتر TP-Link TL-WR840N (300Mbps)", category: "الراوترات والشبكات", price: 22000, in_stock: true },
+      { id: 7, name: "راوتر TP-Link Archer C6 / C50 (AC1200)", category: "الراوترات والشبكات", price: 42000, in_stock: true },
+      { id: 8, name: "راوتر ZTE F660 / F670 ألياف ضوئية (ONU)", category: "الراوترات والشبكات", price: 35000, in_stock: true },
+      { id: 9, name: "راوتر Huawei HG8245H5 ألياف ضوئية (FTTH)", category: "الراوترات والشبكات", price: 38000, in_stock: true },
+      { id: 10, name: "نانو ستيشن Ubiquiti NanoStation M5 / Loco", category: "الراوترات والشبكات", price: 95000, in_stock: true },
+      { id: 11, name: "مقوي إشارة واي فاي TP-Link RE200 / Extender", category: "الراوترات والشبكات", price: 25000, in_stock: true },
+      { id: 12, name: "سويتش شبكة TP-Link (5 بورت Gigabit)", category: "الراوترات والشبكات", price: 18000, in_stock: true },
+      { id: 13, name: "سويتش شبكة TP-Link (8 بورت Gigabit)", category: "الراوترات والشبكات", price: 25000, in_stock: true },
+      { id: 14, name: "كيبل شبكة خارجي Cat6 (رول / 305م)", category: "الراوترات والشبكات", price: 95000, in_stock: true },
+      { id: 15, name: "رؤوس شبكة RJ45 مع كفرات حماية (علبة 100 قطعة)", category: "الراوترات والشبكات", price: 5000, in_stock: true },
+      { id: 16, name: "كليبات تثبيت كيبل 12mm (كيس)", category: "الراوترات والشبكات", price: 2000, in_stock: true },
+      { id: 17, name: "كيبل ألياف ضوئية Patch Cord SC/APC (3 متر)", category: "الراوترات والشبكات", price: 5000, in_stock: true },
+      { id: 18, name: "أداة كبس فيش شبكة (Crimping Tool)", category: "الراوترات والشبكات", price: 12000, in_stock: true },
+      { id: 19, name: "مصباح LED اقتصادي 20W", category: "الإلكترونيات والإضاءة", price: 2500, in_stock: true },
+      { id: 20, name: "مصباح LED اقتصادي 40W", category: "الإلكترونيات والإضاءة", price: 4500, in_stock: true },
+      { id: 21, name: "مصباح LED اقتصادي 60W", category: "الإلكترونيات والإضاءة", price: 7500, in_stock: true },
+      { id: 22, name: "مصباح LED اقتصادي 80W", category: "الإلكترونيات والإضاءة", price: 10000, in_stock: true },
+      { id: 23, name: "شريط إضاءة LED (ليد بروفايل / مخفي)", category: "الإلكترونيات والإضاءة", price: 12000, in_stock: true },
+      { id: 24, name: "بلك / سوكيت كهرباء (أصلي)", category: "الإلكترونيات والإضاءة", price: 3000, in_stock: true },
+      { id: 25, name: "جهاز حماية فولتية للسبلت", category: "الإلكترونيات والإضاءة", price: 15000, in_stock: true },
+      { id: 26, name: "تقسيم كهرباء متعدد المخارج (مع USB)", category: "الإلكترونيات والإضاءة", price: 8000, in_stock: true },
+      { id: 27, name: "كيبل HDMI 4K عالي السرعة (3 متر)", category: "الإلكترونيات والإضاءة", price: 6000, in_stock: true },
+      { id: 28, name: "محول كهرباء / شاحن راوتر 12V 2A", category: "الإلكترونيات والإضاءة", price: 5000, in_stock: true },
+      { id: 29, name: "موزع طاقة صغير للراوتر (Mini UPS 12V)", category: "الإلكترونيات والإضاءة", price: 32000, in_stock: true },
+      { id: 30, name: "فأرة ولاسلكية / كيبورد لاسلكي (كومبو)", category: "الإلكترونيات والإضاءة", price: 18000, in_stock: true },
+      { id: 31, name: "فلاش ميموري USB 3.0 (64GB)", category: "الإلكترونيات والإضاءة", price: 10000, in_stock: true },
+      { id: 32, name: "كاميرا مراقبة خارجية Bullet HD/2MP", category: "كاميرات المراقبة", price: 30000, in_stock: true },
+      { id: 33, name: "كاميرا مراقبة خارجية 5MP رؤية ليلية ملونة (ColorVu)", category: "كاميرات المراقبة", price: 55000, in_stock: true },
+      { id: 34, name: "كاميرا مراقبة داخلية Dome (قبة 2MP)", category: "كاميرات المراقبة", price: 25000, in_stock: true },
+      { id: 35, name: "كاميرا IP واي فاي داخلية متحركة (360°)", category: "كاميرات المراقبة", price: 45000, in_stock: true },
+      { id: 36, name: "كاميرا مراقبة بالطاقة الشمسية 4G", category: "كاميرات المراقبة", price: 160000, in_stock: true },
+      { id: 37, name: "كاميرا IP خارجية 4MP (PoE)", category: "كاميرات المراقبة", price: 68000, in_stock: true },
+      { id: 38, name: "بور سبلاي كاميرات (10A معدني)", category: "كاميرات المراقبة", price: 12000, in_stock: true },
+      { id: 39, name: "كيبل كاميرات RG59 + بور (بالرول 100م)", category: "كاميرات المراقبة", price: 45000, in_stock: true },
+      { id: 40, name: "وصلات BNC + DC أصلية للكاميرات", category: "كاميرات المراقبة", price: 1500, in_stock: true },
+      { id: 41, name: "جهاز تسجيل DVR 4 قنوات (4CH)", category: "أجهزة DVR", price: 145000, in_stock: true },
+      { id: 42, name: "جهاز تسجيل DVR 8 قنوات (8CH)", category: "أجهزة DVR", price: 195000, in_stock: true },
+      { id: 43, name: "جهاز تسجيل DVR 16 قناة (16CH)", category: "أجهزة DVR", price: 280000, in_stock: true },
+      { id: 44, name: "جهاز تسجيل شبكي NVR 8 قنوات (4K)", category: "أجهزة DVR", price: 210000, in_stock: true },
+      { id: 45, name: "جهاز تسجيل شبكي NVR 16 قناة (4K)", category: "أجهزة DVR", price: 245000, in_stock: true },
+      { id: 46, name: "هارد ديسك مخصص للمراقبة (1TB WD Purple)", category: "أجهزة DVR", price: 65000, in_stock: true },
+      { id: 47, name: "هارد ديسك مخصص للمراقبة (2TB WD Purple)", category: "أجهزة DVR", price: 95000, in_stock: true },
+      { id: 48, name: "صندوق حماية حديدي لأجهزة DVR", category: "أجهزة DVR", price: 25000, in_stock: true }
+    ];
+
+    let products = [];
+    let cart = JSON.parse(localStorage.getItem("netpoint_cart")) || [];
+    let selectedCategory = "الكل";
+    let isAdmin = false;
+
+    function setSyncPill(text, isLive = false) {
+      const pill = document.getElementById("syncPill");
+      pill.textContent = text;
+      pill.className = "sync-pill" + (isLive ? " live" : "");
+    }
+
+    async function loadProducts() {
+      try {
+        const { data, error } = await db
+          .from("products")
+          .select("*")
+          .order("id", { ascending: false });
+
+        if (error) throw error;
+
+        if (data && data.length > 0) {
+          products = data;
+          setSyncPill(`متصل بقاعدة البيانات مباشرة (${data.length} منتج)`, true);
+        } else {
+          products = DEFAULT_PRODUCTS;
+          setSyncPill("الجدول فارغ حالياً — اضغط الإدارة ثم (رفع الـ 48 منتجاً) لحفظها سحابياً", false);
+        }
+      } catch (err) {
+        console.error(err);
+        products = DEFAULT_PRODUCTS;
+        setSyncPill("عرض القائمة الافتراضية (تعذّر الاتصال بـ Supabase مؤقتاً)", false);
+      }
+      renderProducts();
+    }
+
+    async function seedDefaultProducts() {
+      if (!isAdmin) return;
+      if (!confirm("هل تريد رفع الـ 48 منتجاً الافتراضية إلى قاعدة بيانات Supabase؟")) return;
+      const btn = document.getElementById("seedBtn");
+      btn.textContent = "جاري الرفع...";
+      btn.disabled = true;
+      try {
+        const { error } = await db.from("products").upsert(DEFAULT_PRODUCTS, { onConflict: "id" });
+        if (error) throw error;
+        alert("تم رفع جميع الـ 48 منتجاً إلى قاعدة البيانات بنجاح! الآن تظهر لكل الزبائن.");
+        await loadProducts();
+      } catch (err) {
+        alert("حدث خطأ أثناء الرفع: " + err.message);
+      } finally {
+        btn.textContent = "⬆️ رفع الـ 48 منتج لقاعدة البيانات";
+        btn.disabled = false;
+      }
+    }
+
+    function toggleAdminMode() {
+      if (isAdmin) {
+        isAdmin = false;
+        document.getElementById("adminToggleBtn").textContent = "🔒 الإدارة";
+        document.getElementById("adminToggleBtn").classList.remove("active");
+        document.getElementById("heroAddBtn").style.display = "none";
+        document.getElementById("seedBtn").style.display = "none";
+        renderProducts();
+        return;
+      }
+      const pass = prompt("أدخل رمز الإدارة لفتح التعديل والإضافة والحذف:");
+      if (pass === ADMIN_CODE) {
+        isAdmin = true;
+        document.getElementById("adminToggleBtn").textContent = "🔓 وضع الإدارة مفعل";
+        document.getElementById("adminToggleBtn").classList.add("active");
+        document.getElementById("heroAddBtn").style.display = "inline-block";
+        document.getElementById("seedBtn").style.display = "inline-block";
+        renderProducts();
+      } else if (pass !== null) {
+        alert("رمز الإدارة غير صحيح!");
+      }
+    }
+
+    function saveCart() {
+      localStorage.setItem("netpoint_cart", JSON.stringify(cart));
+      document.getElementById("cartCount").textContent = cart.reduce((sum, item) => sum + item.qty, 0);
+    }
+
+    function formatPrice(price) {
+      return Number(price).toLocaleString("en-US") + " د.ع";
+    }
+
+    function renderCategories() {
+      const cats = ["الكل", "الراوترات والشبكات", "الإلكترونيات والإضاءة", "كاميرات المراقبة", "أجهزة DVR"];
+      const container = document.getElementById("categoryButtons");
+      container.innerHTML = cats.map(c =>
+        `<button class="cat-btn ${selectedCategory === c ? 'active' : ''}" onclick="setCategory('${c}')">${c}</button>`
+      ).join("");
+    }
+
+    function setCategory(cat) {
+      selectedCategory = cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = products.filter(p => {
+        const matchCat = selectedCategory === "الكل" || p.category === selectedCategory;
+        const matchText = p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query);
+        return matchCat && matchText;
+      });
+
+      document.getElementById("productsCount").textContent = filtered.length;
+      const grid = document.getElementById("productsGrid");
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p style="color:#94a3b8; grid-column:1/-1; text-align:center; padding:30px 0;">لا توجد منتجات مطابقة لبحثك.</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => `
+        <div class="product-card">
+          <div>
+            <div class="product-cat">${p.category}</div>
+            <div class="product-name">${p.name}</div>
+          </div>
+          <div>
+            <div class="product-meta">
+              <div class="product-price">${formatPrice(p.price)}</div>
+              <span class="stock-badge ${p.in_stock ? 'in-stock' : 'out-stock'}">
+                ${p.in_stock ? 'متوفر' : 'نفد'}
+              </span>
+            </div>
+            <div class="card-actions">
+              <button class="btn-add" onclick="addToCart(${p.id})" ${!p.in_stock ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''}>
+                + أضف للسلة
+              </button>
+              ${isAdmin ? `
+                <button class="btn-edit" title="تعديل" onclick="openEditModal(${p.id})">✏️</button>
+                <button class="btn-del" title="حذف" onclick="deleteProduct(${p.id})">🗑</button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function addToCart(id) {
+      const prod = products.find(p => p.id === id);
+      if (!prod) return;
+      const existing = cart.find(i => i.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...prod, qty: 1 });
+      }
+      saveCart();
+    }
+
+    function openCartModal() {
+      const container = document.getElementById("cartItemsContainer");
+      if (cart.length === 0) {
+        container.innerHTML = `<p style="color:#94a3b8; text-align:center; padding:20px 0;">السلة فارغة حالياً.</p>`;
+        document.getElementById("cartTotal").textContent = "0 د.ع";
+      } else {
+        let total = 0;
+        container.innerHTML = cart.map((item, idx) => {
+          total += item.price * item.qty;
+          return `
+            <div class="cart-item">
+              <div>
+                <strong>${item.name}</strong><br>
+                <span style="color:#94a3b8;">${formatPrice(item.price)} × ${item.qty}</span>
+              </div>
+              <button class="btn-del" onclick="removeFromCart(${idx})">×</button>
+            </div>
+          `;
+        }).join("");
+        document.getElementById("cartTotal").textContent = formatPrice(total);
+      }
+      document.getElementById("cartModal").classList.add("open");
+    }
+
+    function closeCartModal() {
+      document.getElementById("cartModal").classList.remove("open");
+    }
+
+    function removeFromCart(idx) {
+      cart.splice(idx, 1);
+      saveCart();
+      openCartModal();
+    }
+
+    function sendOrderWhatsApp() {
+      if (cart.length === 0) return;
+      let text = "مرحباً متجر نيت بوينت | NetPoint، أود طلب المنتجات التالية:\n";
+      let total = 0;
+      cart.forEach(item => {
+        const sub = item.price * item.qty;
+        total += sub;
+        text += `- ${item.name} (العدد: ${item.qty}) = ${formatPrice(sub)}\n`;
+      });
+      text += `\nالمجموع الكلي: ${formatPrice(total)}`;
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+      window.open(url, "_blank");
+    }
+
+    function openProductModal() {
+      document.getElementById("editProdId").value = "";
+      document.getElementById("productModalTitle").textContent = "إضافة منتج جديد";
+      document.getElementById("prodName").value = "";
+      document.getElementById("prodCat").value = "الراوترات والشبكات";
+      document.getElementById("prodPrice").value = "";
+      document.getElementById("prodStock").value = "true";
+      document.getElementById("productModal").classList.add("open");
+    }
+
+    function openEditModal(id) {
+      const prod = products.find(p => p.id === id);
+      if (!prod) return;
+      document.getElementById("editProdId").value = prod.id;
+      document.getElementById("productModalTitle").textContent = "تعديل المنتج";
+      document.getElementById("prodName").value = prod.name;
+      document.getElementById("prodCat").value = prod.category;
+      document.getElementById("prodPrice").value = prod.price;
+      document.getElementById("prodStock").value = String(prod.in_stock);
+      document.getElementById("productModal").classList.add("open");
+    }
+
+    function closeProductModal() {
+      document.getElementById("productModal").classList.remove("open");
+    }
+
+    async function saveProductForm(e) {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const editId = document.getElementById("editProdId").value;
+      const payload = {
+        name: document.getElementById("prodName").value.trim(),
+        category: document.getElementById("prodCat").value,
+        price: Number(document.getElementById("prodPrice").value),
+        in_stock: document.getElementById("prodStock").value === "true"
+      };
+
+      const btn = document.getElementById("saveProdBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري الحفظ...";
+
+      try {
+        if (editId) {
+          const { error } = await db.from("products").update(payload).eq("id", Number(editId));
+          if (error) throw error;
+          alert("تم تحديث المنتج بنجاح للجميع!");
+        } else {
+          payload.id = Date.now();
+          const { error } = await db.from("products").insert([payload]);
+          if (error) throw error;
+          alert("تمت إضافة المنتج بنجاح للجميع!");
+        }
+        closeProductModal();
+        await loadProducts();
+      } catch (err) {
+        alert("خطأ في الحفظ: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "حفظ المنتج في قاعدة البيانات";
+      }
+    }
+
+    async function deleteProduct(id) {
+      if (!isAdmin) return;
+      if (!confirm("هل أنت متأكد من حذف هذا المنتج نهائياً؟")) return;
+      try {
+        const { error } = await db.from("products").delete().eq("id", id);
+        if (error) throw error;
+        await loadProducts();
+      } catch (err) {
+        alert("خطأ في الحذف: " + err.message);
+      }
+    }
+
+    renderCategories();
+    saveCart();
+    loadProducts();
+  </script>
+</body>
+</html>
