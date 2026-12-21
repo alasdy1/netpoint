@@ -108,15 +108,21 @@
     .gallery-thumb { width: 62px; height: 62px; object-fit: cover; border-radius: 8px; border: 2px solid transparent; cursor: pointer; flex-shrink: 0; opacity: 0.7; }
     .gallery-thumb.active { border-color: var(--accent-cyan); opacity: 1; }
     .form-error { color: var(--danger); font-size: 0.85rem; margin-bottom: 10px; display: none; }
-    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border-color); font-size: 0.92rem; }
-    .cart-total { display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 800; margin: 16px 0; color: #38bdf8; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border-color); font-size: 0.92rem; }
+    .cart-item-actions { display: flex; align-items: center; gap: 6px; }
+    .qty-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-dark); color: var(--text-main); font-weight: 800; cursor: pointer; }
+    .qty-btn:hover:not(:disabled) { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+    .qty-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .cart-summary { background: var(--bg-dark); border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; margin: 14px 0; }
+    .summary-row { display: flex; justify-content: space-between; font-size: 0.92rem; color: var(--text-muted); margin-bottom: 6px; }
+    .cart-total { display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 800; padding-top: 8px; border-top: 1px solid var(--border-color); color: #38bdf8; }
     .checkout-box { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-color); }
     footer { background: #040810; border-top: 1px solid var(--border-color); padding: 28px 20px; text-align: center; color: var(--text-muted); font-size: 0.9rem; }
     footer a { color: var(--accent-cyan); text-decoration: none; font-weight: 700; }
   </style>
 </head>
 <body>
-  <div class="top-banner">⚡ توصيل سريع داخل بغداد وكافة المحافظات — ضمان حقيقي على جميع أجهزة الشبكات والإلكترونيات!</div>
+  <div class="top-banner">⚡ توصيل سريع داخل بغداد فقط (5,000 د.ع) — ضمان حقيقي على جميع أجهزة الشبكات والإلكترونيات!</div>
 
   <header>
     <div class="header-container">
@@ -138,7 +144,7 @@
   <section class="hero">
     <div class="hero-badge">نيت بوينت | NetPoint — متجرك الموثوق</div>
     <h2>نقطتك الأولى لعالم <span>الشبكات والإلكترونيات</span></h2>
-    <p>نوفر لك أحدث أجهزة الراوتر ومقويات الإشارة، مستلزمات الكهرباء والإضاءة، كاميرات المراقبة وأجهزة DVR الأصلية بأسعار تنافسية وتوصيل سريع إلى باب منزلك.</p>
+    <p>نوفر لك أحدث أجهزة الراوتر ومقويات الإشارة، مستلزمات الكهرباء والإضاءة، كاميرات المراقبة وأجهزة DVR الأصلية بأسعار تنافسية وتوصيل داخل بغداد فقط بـ 5,000 د.ع.</p>
     <div class="hero-buttons">
       <a href="#products" class="btn-primary">تصفح المنتجات</a>
       <button class="btn-secondary" id="heroAddBtn" style="display:none;" onclick="openProductModal()">+ إضافة منتج جديد</button>
@@ -149,7 +155,7 @@
   <div class="sync-status"><span class="sync-pill" id="syncPill">جاري الاتصال بقاعدة البيانات...</span></div>
 
   <section class="features">
-    <div class="feature-box"><h4>🚚 توصيل سريع داخل بغداد والمحافظات</h4><p>خدمة شحن آمنة وسريعة والدفع عند الاستلام.</p></div>
+    <div class="feature-box"><h4>🚚 توصيل داخل بغداد فقط</h4><p>أجرة توصيل ثابتة 5,000 د.ع إلى باب منزلك.</p></div>
     <div class="feature-box"><h4>✅ أجهزة أصلية وضمان حقيقي</h4><p>جودة مضمونة في الراوترات والكاميرات وأجهزة التسجيل.</p></div>
     <div class="feature-box"><h4>💬 طلب مباشر عبر واتساب</h4><p>للاستفسار والطلب السريع: 07748006111</p></div>
   </section>
@@ -162,7 +168,7 @@
   </section>
 
   <footer>
-    <p>جميع الحقوق محفوظة © 2026 <strong>نيت بوينت | NetPoint</strong></p>
+    <p>جميع الحقوق محفوظة © 2026 <strong>نيت بوينت | NetPoint</strong> — التوصيل داخل بغداد فقط (5,000 د.ع)</p>
     <p style="margin-top:6px;">للطلب والاستفسار: <a href="https://wa.me/9647748006111" target="_blank">07748006111 (واتساب)</a></p>
   </footer>
 
@@ -235,7 +241,11 @@
     <div class="modal">
       <div class="modal-header"><h3>سلة المشتريات</h3><button class="close-btn" onclick="closeCartModal()">×</button></div>
       <div id="cartItemsContainer"></div>
-      <div class="cart-total"><span>المجموع الكلي:</span><span id="cartTotal">0 د.ع</span></div>
+      <div class="cart-summary">
+        <div class="summary-row"><span>مجموع المنتجات:</span><span id="cartSubtotal">0 د.ع</span></div>
+        <div class="summary-row"><span>توصيل بغداد فقط:</span><span id="cartDelivery">0 د.ع</span></div>
+        <div class="cart-total"><span>المجموع النهائي:</span><span id="cartTotal">0 د.ع</span></div>
+      </div>
 
       <div class="checkout-box">
         <div class="form-group">
@@ -247,8 +257,8 @@
           <input type="tel" id="customerPhone" placeholder="مثال: 07700000000">
         </div>
         <div class="form-group">
-          <label for="customerAddress">العنوان / المنطقة</label>
-          <input type="text" id="customerAddress" placeholder="مثال: بغداد - مدينة الصدر">
+          <label for="customerAddress">العنوان داخل بغداد (المنطقة / المحلة / أقرب نقطة دالة)</label>
+          <input type="text" id="customerAddress" placeholder="مثال: بغداد - مدينة الصدر - قطاع 12">
         </div>
         <div class="form-group">
           <label for="paymentMethod">طريقة الدفع المفضلة</label>
@@ -272,6 +282,7 @@
     const ADMIN_USER_ID = "feb6f5c0-a281-4fc6-af65-05d6e7e47840";
     const WHATSAPP_NUMBER = "9647748006111";
     const STORAGE_BUCKET = "product-images";
+    const BAGHDAD_DELIVERY_FEE = 5000;
 
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       auth: { persistSession: true, autoRefreshToken: true }
@@ -578,6 +589,24 @@
       saveCart();
     }
 
+    function updateCartQty(idx, delta) {
+      const item = cart[idx];
+      if (!item) return;
+      const liveProd = products.find(p => p.id === item.id);
+      const maxStock = liveProd ? getStockCount(liveProd) : getStockCount(item);
+      const nextQty = item.qty + delta;
+      if (nextQty <= 0) {
+        cart.splice(idx, 1);
+      } else if (delta > 0 && maxStock > 0 && nextQty > maxStock) {
+        alert(`عذراً، الكمية المتوفرة من هذا المنتج هي ${maxStock} فقط.`);
+        return;
+      } else {
+        item.qty = nextQty;
+      }
+      saveCart();
+      openCartModal();
+    }
+
     function togglePaymentNote() {
       const methodEl = document.getElementById("paymentMethod");
       const hintEl = document.getElementById("paymentHint");
@@ -598,14 +627,30 @@
       if (errEl) { errEl.style.display = "none"; errEl.textContent = ""; }
       if (cart.length === 0) {
         container.innerHTML = `<p style="color:#94a3b8; text-align:center; padding:20px 0;">السلة فارغة حالياً.</p>`;
+        document.getElementById("cartSubtotal").textContent = "0 د.ع";
+        document.getElementById("cartDelivery").textContent = "0 د.ع";
         document.getElementById("cartTotal").textContent = "0 د.ع";
       } else {
-        let total = 0;
+        let subtotal = 0;
         container.innerHTML = cart.map((item, idx) => {
-          total += item.price * item.qty;
+          subtotal += item.price * item.qty;
+          const liveProd = products.find(p => p.id === item.id);
+          const maxStock = liveProd ? getStockCount(liveProd) : getStockCount(item);
           const specsLine = item.category === "عطور" && item.perfume_specs ? `<br><small style="color:#38bdf8;">🧴 ${item.perfume_specs}</small>` : "";
-          return `<div class="cart-item"><div><strong>${item.name}</strong>${specsLine}<br><span style="color:#94a3b8;">${formatPrice(item.price)} × ${item.qty}</span></div><button class="btn-del" onclick="removeFromCart(${idx})">×</button></div>`;
+          return `
+            <div class="cart-item">
+              <div><strong>${item.name}</strong>${specsLine}<br><span style="color:#94a3b8;">${formatPrice(item.price)} × ${item.qty}</span></div>
+              <div class="cart-item-actions">
+                <button class="qty-btn" onclick="updateCartQty(${idx}, -1)">-</button>
+                <span style="min-width:20px; text-align:center; font-weight:700;">${item.qty}</span>
+                <button class="qty-btn" onclick="updateCartQty(${idx}, 1)" ${maxStock > 0 && item.qty >= maxStock ? 'disabled' : ''}>+</button>
+                <button class="btn-del" onclick="removeFromCart(${idx})">×</button>
+              </div>
+            </div>`;
         }).join("");
+        const total = subtotal + BAGHDAD_DELIVERY_FEE;
+        document.getElementById("cartSubtotal").textContent = formatPrice(subtotal);
+        document.getElementById("cartDelivery").textContent = formatPrice(BAGHDAD_DELIVERY_FEE);
         document.getElementById("cartTotal").textContent = formatPrice(total);
       }
       togglePaymentNote();
@@ -624,22 +669,25 @@
       const errEl = document.getElementById("cartOrderError");
 
       if (!customerName || !customerPhone || !customerAddress) {
-        errEl.textContent = "يرجى إدخال الاسم الكامل ورقم الهاتف والعنوان قبل إرسال الطلب.";
+        errEl.textContent = "يرجى إدخال الاسم الكامل ورقم الهاتف والعنوان داخل بغداد قبل إرسال الطلب.";
         errEl.style.display = "block";
         return;
       }
       errEl.style.display = "none";
 
       let text = "مرحباً متجر نيت بوينت | NetPoint، أود طلب المنتجات التالية:\n";
-      let total = 0;
+      let subtotal = 0;
       cart.forEach(item => {
         const sub = item.price * item.qty;
-        total += sub;
+        subtotal += sub;
         const specsPart = item.category === "عطور" && item.perfume_specs ? ` [${item.perfume_specs}]` : "";
         text += `- ${item.name}${specsPart} (العدد: ${item.qty}) = ${formatPrice(sub)}\n`;
       });
 
-      text += `\nالمجموع الكلي: ${formatPrice(total)}`;
+      const total = subtotal + BAGHDAD_DELIVERY_FEE;
+      text += `\nمجموع المنتجات: ${formatPrice(subtotal)}`;
+      text += `\nالتوصيل (بغداد فقط): ${formatPrice(BAGHDAD_DELIVERY_FEE)}`;
+      text += `\nالمجموع النهائي: ${formatPrice(total)}`;
       text += `\nطريقة الدفع: ${paymentMethod}`;
       text += `\nالاسم: ${customerName}`;
       text += `\nرقم الهاتف: ${customerPhone}`;
