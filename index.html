@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#6d28d9" />
   <title>كوزمو ستور | Cosmo Store</title>
   <meta name="google-site-verification" content="WHzK6D_agUPoiKPAFFwwm00CGlf7SRxwA0DY4arojDE" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -78,20 +79,45 @@
     .search-pill {
       background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
       padding: 10px 16px; display: flex; align-items: center; gap: 10px;
-      margin-bottom: 10px; box-shadow: 0 2px 8px rgba(24, 24, 27, 0.03);
+      margin-bottom: 6px; box-shadow: 0 2px 8px rgba(24, 24, 27, 0.03);
     }
     .search-pill input {
       width: 100%; border: none; outline: none; background: transparent;
       font-size: 0.92rem; color: var(--text);
     }
 
+    .recent-searches {
+      display: none; flex-wrap: wrap; align-items: center; gap: 6px;
+      margin-bottom: 10px; padding: 0 4px;
+    }
+    .recent-searches.show { display: flex; }
+    .recent-label { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+    .recent-chip {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 999px; padding: 3px 10px; font-size: 0.75rem; font-weight: 700; cursor: pointer;
+    }
+    .recent-chip:hover { border-color: var(--primary); color: var(--primary-dark); }
+    .recent-clear {
+      background: none; border: none; color: var(--muted); font-size: 0.73rem;
+      font-weight: 700; cursor: pointer; text-decoration: underline;
+    }
+
     .info-strip {
       background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
       padding: 8px 14px; display: flex; flex-wrap: wrap; align-items: center;
       justify-content: center; gap: 10px; font-size: 0.82rem; font-weight: 700;
-      color: var(--text); margin-bottom: 14px;
+      color: var(--text); margin-bottom: 10px;
     }
     .info-strip .dot { color: var(--muted); }
+
+    .install-strip {
+      display: none; justify-content: center; margin-bottom: 12px;
+    }
+    .install-strip.show { display: flex; }
+    .install-btn {
+      border: 1px solid var(--primary); background: var(--primary-soft); color: var(--primary-dark);
+      border-radius: 999px; padding: 7px 16px; font-size: 0.82rem; font-weight: 800; cursor: pointer;
+    }
 
     .admin-toolbar { display: none; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 12px; }
     .admin-toolbar.show { display: flex; }
@@ -370,13 +396,19 @@
 
     <div class="search-pill">
       <span>🔍</span>
-      <input type="text" id="searchInput" placeholder="ابحث عن عطور، عناية، مكتبة، كاميرات، عدد..." oninput="renderProducts()">
+      <input type="text" id="searchInput" placeholder="ابحث عن عطور، عناية، مكتبة، كاميرات، عدد..." oninput="handleSearchInput()" onblur="commitRecentSearch()">
     </div>
+
+    <div class="recent-searches" id="recentSearchesBar"></div>
 
     <div class="info-strip">
       <span>🚚 توصيل بغداد 5,000 د.ع</span>
       <span class="dot">•</span>
       <span>🛠️ تركيب كاميرات متوفر</span>
+    </div>
+
+    <div class="install-strip show" id="installStrip">
+      <button type="button" class="install-btn" id="installAppBtn" onclick="handleInstallClick()">📲 تثبيت المتجر كتطبيق</button>
     </div>
 
     <div class="admin-toolbar" id="adminToolbar">
@@ -621,6 +653,11 @@
         <div class="summary-total"><span>المجموع النهائي:</span><span id="cartTotal">0 د.ع</span></div>
       </div>
 
+      <div class="modal-actions-row">
+        <button type="button" class="btn-secondary" onclick="shareCartSummary()">📤 مشاركة ملخص السلة</button>
+        <button type="button" class="btn-secondary" onclick="copyCartSummary()">📋 نسخ الملخص</button>
+      </div>
+
       <div class="installer-box" id="installerBox" style="display:none;">
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:800;font-size:0.88rem;">
           <input type="checkbox" id="needsInstallerCheckbox" onchange="needsInstaller = this.checked">
@@ -666,6 +703,7 @@
     const SAVED_KEY = "cosmo_saved_v1";
     const THEME_KEY = "cosmo_theme_v1";
     const CUSTOMER_KEY = "cosmo_customer_v1";
+    const RECENT_SEARCH_KEY = "cosmo_recent_searches_v1";
 
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       auth: { persistSession: true, autoRefreshToken: true }
@@ -737,6 +775,7 @@
     let cart = JSON.parse(localStorage.getItem("cosmo_cart") || "[]");
     let savedIds = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
     let localExtraSpecs = JSON.parse(localStorage.getItem(EXTRA_SPECS_KEY) || "{}");
+    let recentSearches = JSON.parse(localStorage.getItem(RECENT_SEARCH_KEY) || "[]");
     let selectedCategory = "الكل";
     let priceFilter = "all";
     let sortMode = "newest";
@@ -750,7 +789,7 @@
     let customerLocationUrl = "";
     let needsInstaller = false;
     let toastTimer = null;
-    let lastCartSyncNotice = "";
+    let deferredInstallPrompt = null;
 
     let cctvCount = 4;
     let cctvPlace = "منزل 🏠";
@@ -758,6 +797,100 @@
     const formatPrice = (n) => Number(n || 0).toLocaleString("en-US") + " د.ع";
     const getStockCount = (p) => Math.max(0, Math.floor(Number(p?.stock ?? (p?.in_stock ? 1 : 0)) || 0));
     const isAvailable = (p) => getStockCount(p) > 0 && p?.in_stock !== false;
+
+    // Recent Searches (#5)
+    function renderRecentSearches() {
+      const bar = document.getElementById("recentSearchesBar");
+      if (!recentSearches.length) { bar.classList.remove("show"); bar.innerHTML = ""; return; }
+      bar.innerHTML = `
+        <span class="recent-label">آخر بحث:</span>
+        ${recentSearches.map(term => `<button type="button" class="recent-chip" onclick="applyRecentSearch('${term.replace(/'/g, "\\'")}')">${term}</button>`).join("")}
+        <button type="button" class="recent-clear" onclick="clearRecentSearches()">مسح</button>
+      `;
+      bar.classList.add("show");
+    }
+
+    function handleSearchInput() {
+      renderProducts();
+    }
+
+    function commitRecentSearch() {
+      const val = document.getElementById("searchInput").value.trim();
+      if (val.length < 2) return;
+      recentSearches = [val, ...recentSearches.filter(x => x.toLowerCase() !== val.toLowerCase())].slice(0, 3);
+      localStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(recentSearches));
+      renderRecentSearches();
+    }
+
+    function applyRecentSearch(term) {
+      document.getElementById("searchInput").value = term;
+      renderProducts();
+    }
+
+    function clearRecentSearches() {
+      recentSearches = [];
+      localStorage.removeItem(RECENT_SEARCH_KEY);
+      renderRecentSearches();
+    }
+
+    // PWA Install Prompt (#1)
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById("installStrip").classList.add("show");
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      document.getElementById("installStrip").classList.remove("show");
+      showToast("تم تثبيت كوزمو ستور بنجاح ✓");
+    });
+
+    async function handleInstallClick() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice.catch(() => null);
+        deferredInstallPrompt = null;
+        return;
+      }
+      alert("لإضافة كوزمو ستور إلى الشاشة الرئيسية: افتح قائمة المتصفح ثم اختر «إضافة إلى الشاشة الرئيسية» (Add to Home Screen).");
+    }
+
+    // Cart Summary Share & Copy (#2)
+    function buildCartSummaryText() {
+      if (!cart.length) return "";
+      let sub = 0;
+      const lines = cart.map(item => {
+        const s = Number(item.price || 0) * Number(item.qty || 1);
+        sub += s;
+        return `• ${item.name} (${item.qty}) = ${formatPrice(s)}`;
+      });
+      return [
+        "🛒 ملخص سلة كوزمو ستور | Cosmo Store",
+        ...lines,
+        `مجموع المنتجات: ${formatPrice(sub)}`,
+        `توصيل بغداد: ${formatPrice(BAGHDAD_DELIVERY_FEE)}`,
+        `المجموع النهائي: ${formatPrice(sub + BAGHDAD_DELIVERY_FEE)}`,
+        `للطلب عبر واتساب: https://wa.me/${WHATSAPP_NUMBER}`
+      ].join("\n");
+    }
+
+    async function copyCartSummary() {
+      const text = buildCartSummaryText();
+      if (!text) return alert("السلة فارغة.");
+      try { await navigator.clipboard.writeText(text); showToast("تم نسخ ملخص السلة ✓"); }
+      catch { alert(text); }
+    }
+
+    async function shareCartSummary() {
+      const text = buildCartSummaryText();
+      if (!text) return alert("السلة فارغة.");
+      if (navigator.share) {
+        try { await navigator.share({ title: "ملخص سلة كوزمو ستور", text }); return; }
+        catch {}
+      }
+      await copyCartSummary();
+    }
 
     function showToast(message) {
       const bar = document.getElementById("toastBar");
@@ -941,7 +1074,6 @@
       checkDeepLinkProduct();
     }
 
-    // Feature 1: Direct product link (#product=id)
     function checkDeepLinkProduct() {
       const hash = window.location.hash || "";
       const match = hash.match(/^#product=(.+)$/);
@@ -953,7 +1085,6 @@
       }
     }
 
-    // Feature 5: Admin catalog auditor
     async function openCatalogAuditModal() {
       if (!(await ensureAdmin())) return;
       const missing = products.map(p => {
@@ -1167,18 +1298,15 @@
       saveCart(); showToast(`تمت إضافة "${p.name.slice(0, 22)}${p.name.length > 22 ? '...' : ''}" للسلة ✓`);
     }
 
-    // Feature 3: Reconcile cart with live Supabase data
     async function reconcileCartWithSupabase() {
       const notices = [];
       const regularIds = cart.filter(i => !i.isPack).map(i => i.id);
       if (!regularIds.length) return notices;
-
       try {
         const { data, error } = await supabaseClient.from("products").select("id,name,price,stock,in_stock").in("id", regularIds);
         if (error || !Array.isArray(data)) return notices;
         const freshMap = new Map(data.map(row => [String(row.id), row]));
         const nextCart = [];
-
         for (const item of cart) {
           if (item.isPack) { nextCart.push(item); continue; }
           const live = freshMap.get(String(item.id));
@@ -1188,10 +1316,8 @@
           if (liveStock <= 0 || live.in_stock === false) { notices.push(`نفدت كمية "${live.name}" وتمت إزالته من السلة.`); continue; }
           if (livePrice !== Number(item.price)) { notices.push(`تحدث سعر "${live.name}" إلى ${formatPrice(livePrice)}.`); item.price = livePrice; }
           if (item.qty > liveStock) { notices.push(`تم تعديل كمية "${live.name}" إلى ${liveStock} حسب المتوفر.`); item.qty = liveStock; }
-          item.name = live.name; item.stock = liveStock;
-          nextCart.push(item);
+          item.name = live.name; item.stock = liveStock; nextCart.push(item);
         }
-
         if (notices.length) { cart = nextCart; saveCart(); }
       } catch {}
       return notices;
@@ -1201,16 +1327,13 @@
       loadCustomerProfile();
       const alertEl = document.getElementById("cartSyncAlert");
       alertEl.style.display = "none";
-
       if (cart.length) {
         const notices = await reconcileCartWithSupabase();
         if (notices.length) {
-          lastCartSyncNotice = notices.join(" • ");
-          alertEl.textContent = "⚠️ تم تحديث السلة وفق قاعدة البيانات: " + lastCartSyncNotice;
+          alertEl.textContent = "⚠️ تم تحديث السلة وفق قاعدة البيانات: " + notices.join(" • ");
           alertEl.style.display = "block";
         }
       }
-
       const box = document.getElementById("cartItemsContainer");
       document.getElementById("cartOrderError").style.display = "none";
       if (!cart.length) {
@@ -1381,7 +1504,7 @@
 
     window.addEventListener("hashchange", checkDeepLinkProduct);
     supabaseClient.auth.onAuthStateChange((_ev, s) => { currentSession = s; isAdmin = Boolean(s?.user?.id === ADMIN_USER_ID); applyAdminUI(); });
-    initTheme(); renderCategories(); saveCart(); loadCustomerProfile(); syncAuthState(); loadProducts();
+    initTheme(); renderCategories(); renderRecentSearches(); saveCart(); loadCustomerProfile(); syncAuthState(); loadProducts();
   </script>
 </body>
 </html>
