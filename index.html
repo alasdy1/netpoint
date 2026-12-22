@@ -151,7 +151,6 @@
     }
     .link-btn { background: none; border: none; color: var(--muted); font-size: 0.86rem; font-weight: 700; cursor: pointer; }
 
-    /* Price Filter Pills */
     .price-filter-rail {
       display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 12px; scrollbar-width: none;
     }
@@ -161,9 +160,7 @@
       border-radius: 999px; padding: 6px 14px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
       transition: 0.15s;
     }
-    .price-chip.active {
-      border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark);
-    }
+    .price-chip.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
 
     .cctv-banner-btn {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -251,7 +248,6 @@
     .dock-wa strong { display: block; font-size: 0.8rem; font-weight: 800; }
     .dock-wa span { display: block; font-size: 0.73rem; opacity: 0.95; }
 
-    /* Toast Notification */
     .toast-bar {
       position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%) translateY(20px);
       background: #18181b; color: #fff; padding: 10px 16px; border-radius: 999px;
@@ -287,6 +283,10 @@
     }
     .form-hint { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
     .form-error { display: none; color: var(--danger); font-size: 0.84rem; font-weight: 700; margin-bottom: 10px; }
+    .cart-sync-alert {
+      display: none; background: var(--warn-bg); color: var(--warn); border: 1px solid #fdba74;
+      border-radius: 12px; padding: 10px 12px; font-size: 0.82rem; font-weight: 700; margin-bottom: 10px;
+    }
     .btn-primary {
       width: 100%; border: none; border-radius: 14px; padding: 11px 16px;
       background: var(--primary); color: #fff; font-weight: 800; font-size: 0.92rem; cursor: pointer;
@@ -305,15 +305,19 @@
     .summary-line { display: flex; justify-content: space-between; font-size: 0.88rem; color: var(--muted); margin-bottom: 6px; }
     .summary-total { display: flex; justify-content: space-between; font-size: 1rem; font-weight: 800; color: var(--primary-dark); border-top: 1px solid var(--border); padding-top: 8px; }
 
-    /* Product Description Box */
     .gallery-desc-box {
       background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
       padding: 12px; margin-bottom: 12px; font-size: 0.86rem; line-height: 1.6;
       color: var(--text); white-space: pre-line;
     }
-    .gallery-desc-title {
-      font-size: 0.78rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 4px;
+    .gallery-desc-title { font-size: 0.78rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 4px; }
+
+    .audit-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem;
     }
+    .audit-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .audit-pill { font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--danger-bg); color: var(--danger); }
 
     .pill-selector { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .pill-opt {
@@ -377,6 +381,7 @@
 
     <div class="admin-toolbar" id="adminToolbar">
       <button class="toolbar-btn primary" onclick="openProductModal()">+ إضافة منتج</button>
+      <button class="toolbar-btn" onclick="openCatalogAuditModal()">🔎 فاحص النواقص</button>
       <button class="toolbar-btn" onclick="importBudgetPack24()">📦 استيراد حزمة 24</button>
       <button class="toolbar-btn" onclick="importStationeryPack12()">📚 استيراد المكتبة والقرطاسية</button>
     </div>
@@ -421,7 +426,6 @@
       </div>
     </div>
 
-    <!-- Price Filters -->
     <div class="price-filter-rail" id="priceFilterRail">
       <button class="price-chip active" data-range="all" onclick="setPriceFilter('all')">الكل</button>
       <button class="price-chip" data-range="under10" onclick="setPriceFilter('under10')">أقل من 10,000 د.ع</button>
@@ -449,10 +453,18 @@
     </button>
   </div>
 
-  <!-- Toast Notification -->
   <div class="toast-bar" id="toastBar">
     <span id="toastText">تمت الإضافة للسلة ✓</span>
     <button onclick="hideToast(); openCartModal();">عرض السلة</button>
+  </div>
+
+  <!-- Admin Catalog Audit Modal -->
+  <div class="modal-overlay" id="auditModal">
+    <div class="modal">
+      <div class="modal-head"><h3>فاحص نواقص المنتجات</h3><button class="close-x" onclick="closeAuditModal()">×</button></div>
+      <div id="auditSummary" class="form-hint" style="margin-bottom:10px;"></div>
+      <div id="auditListContainer"></div>
+    </div>
   </div>
 
   <!-- CCTV Pack Builder Modal -->
@@ -601,6 +613,7 @@
   <div class="modal-overlay" id="cartModal">
     <div class="modal">
       <div class="modal-head"><h3>سلة المشتريات</h3><button class="close-x" onclick="closeCartModal()">×</button></div>
+      <div class="cart-sync-alert" id="cartSyncAlert"></div>
       <div id="cartItemsContainer"></div>
       <div class="summary-box">
         <div class="summary-line"><span>مجموع المنتجات:</span><span id="cartSubtotal">0 د.ع</span></div>
@@ -737,8 +750,8 @@
     let customerLocationUrl = "";
     let needsInstaller = false;
     let toastTimer = null;
+    let lastCartSyncNotice = "";
 
-    // CCTV Pack Builder State
     let cctvCount = 4;
     let cctvPlace = "منزل 🏠";
 
@@ -777,15 +790,11 @@
       } catch {}
     }
 
-    function saveFavorites() {
-      localStorage.setItem(SAVED_KEY, JSON.stringify(savedIds));
-    }
-
+    function saveFavorites() { localStorage.setItem(SAVED_KEY, JSON.stringify(savedIds)); }
     function toggleFavorite(id) {
       const exists = savedIds.includes(id);
       savedIds = exists ? savedIds.filter(x => x !== id) : [...savedIds, id];
-      saveFavorites();
-      renderProducts();
+      saveFavorites(); renderProducts();
     }
 
     function applyTheme(mode) {
@@ -804,8 +813,7 @@
 
     function toggleTheme() {
       const next = document.body.classList.contains("dark") ? "light" : "dark";
-      localStorage.setItem(THEME_KEY, next);
-      applyTheme(next);
+      localStorage.setItem(THEME_KEY, next); applyTheme(next);
     }
 
     function getProductImages(p) {
@@ -816,24 +824,10 @@
       return [];
     }
 
-    function getDescription(p) {
-      return (p?.description || localExtraSpecs[String(p?.id)]?.description || "").trim();
-    }
-
-    function getCareSpecs(p) {
-      if (p?.category !== "تجميل وعناية") return "";
-      return (p.care_specs || localExtraSpecs[String(p.id)]?.care_specs || "").trim();
-    }
-
-    function getStudySpecs(p) {
-      if (p?.category !== "المكتبة والقرطاسية") return "";
-      return (p.study_specs || localExtraSpecs[String(p.id)]?.study_specs || "").trim();
-    }
-
-    function getToolSpecs(p) {
-      if (p?.category !== "العدد الكهربائية") return "";
-      return (p.tool_specs || localExtraSpecs[String(p.id)]?.tool_specs || "").trim();
-    }
+    function getDescription(p) { return (p?.description || localExtraSpecs[String(p?.id)]?.description || "").trim(); }
+    function getCareSpecs(p) { return p?.category === "تجميل وعناية" ? (p.care_specs || localExtraSpecs[String(p.id)]?.care_specs || "").trim() : ""; }
+    function getStudySpecs(p) { return p?.category === "المكتبة والقرطاسية" ? (p.study_specs || localExtraSpecs[String(p.id)]?.study_specs || "").trim() : ""; }
+    function getToolSpecs(p) { return p?.category === "العدد الكهربائية" ? (p.tool_specs || localExtraSpecs[String(p.id)]?.tool_specs || "").trim() : ""; }
 
     function getSpecBadge(p) {
       if (p?.category === "عطور" && p.perfume_specs) return p.perfume_specs;
@@ -853,50 +847,36 @@
     }
 
     function setCategory(key) {
-      selectedCategory = key;
-      onlySaved = key === "المفضلة";
+      selectedCategory = key; onlySaved = key === "المفضلة";
       document.getElementById("savedFilterBtn").classList.toggle("active", onlySaved);
-      renderCategories();
-      renderProducts();
+      renderCategories(); renderProducts();
     }
 
     function setPriceFilter(range) {
       priceFilter = range;
-      document.querySelectorAll("#priceFilterRail .price-chip").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.range === range);
-      });
+      document.querySelectorAll("#priceFilterRail .price-chip").forEach(btn => btn.classList.toggle("active", btn.dataset.range === range));
       renderProducts();
     }
 
     function toggleSavedFilter() {
-      onlySaved = !onlySaved;
-      selectedCategory = onlySaved ? "المفضلة" : "الكل";
+      onlySaved = !onlySaved; selectedCategory = onlySaved ? "المفضلة" : "الكل";
       document.getElementById("savedFilterBtn").classList.toggle("active", onlySaved);
-      renderCategories();
-      renderProducts();
+      renderCategories(); renderProducts();
     }
 
     function resetFilters() {
-      selectedCategory = "الكل";
-      priceFilter = "all";
-      sortMode = "newest";
-      onlySaved = false;
-      document.getElementById("searchInput").value = "";
-      document.getElementById("sortSelect").value = "newest";
+      selectedCategory = "الكل"; priceFilter = "all"; sortMode = "newest"; onlySaved = false;
+      document.getElementById("searchInput").value = ""; document.getElementById("sortSelect").value = "newest";
       document.getElementById("savedFilterBtn").classList.remove("active");
-      document.querySelectorAll("#priceFilterRail .price-chip").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.range === "all");
-      });
-      renderCategories();
-      renderProducts();
+      document.querySelectorAll("#priceFilterRail .price-chip").forEach(btn => btn.classList.toggle("active", btn.dataset.range === "all"));
+      renderCategories(); renderProducts();
     }
 
     function scrollToProducts() { document.getElementById("productsSection").scrollIntoView({ behavior: "smooth" }); }
 
     function setSyncBadge(text, live = false) {
       const el = document.getElementById("syncBadge");
-      el.textContent = text;
-      el.className = "sync-badge" + (live ? " live" : "");
+      el.textContent = text; el.className = "sync-badge" + (live ? " live" : "");
     }
 
     function applyAdminUI() {
@@ -958,26 +938,57 @@
         else { products = DEFAULT_PRODUCTS; setSyncBadge("الجدول فارغ — استخدم استيراد الحزم", false); }
       } catch { products = DEFAULT_PRODUCTS; setSyncBadge("عرض القائمة الافتراضية مؤقتاً", false); }
       renderProducts();
+      checkDeepLinkProduct();
     }
+
+    // Feature 1: Direct product link (#product=id)
+    function checkDeepLinkProduct() {
+      const hash = window.location.hash || "";
+      const match = hash.match(/^#product=(.+)$/);
+      if (!match) return;
+      const targetId = decodeURIComponent(match[1]);
+      const found = products.find(p => String(p.id) === targetId);
+      if (found && (!activeGalleryProduct || String(activeGalleryProduct.id) !== targetId)) {
+        openGallery(found.id, true);
+      }
+    }
+
+    // Feature 5: Admin catalog auditor
+    async function openCatalogAuditModal() {
+      if (!(await ensureAdmin())) return;
+      const missing = products.map(p => {
+        const reasons = [];
+        if (!getProductImages(p).length) reasons.push("بدون صورة");
+        if (!getDescription(p)) reasons.push("بدون وصف");
+        return reasons.length ? { product: p, reasons } : null;
+      }).filter(Boolean);
+
+      document.getElementById("auditSummary").textContent = missing.length
+        ? `تم رصد ${missing.length} منتج يحتاج إلى استكمال بياناته:`
+        : "ممتاز! جميع المنتجات تحتوي على صور ووصف.";
+
+      document.getElementById("auditListContainer").innerHTML = missing.length
+        ? missing.map(({ product: p, reasons }) => `
+            <div class="audit-row">
+              <div>
+                <strong>${p.name}</strong>
+                <div class="audit-tags">${reasons.map(r => `<span class="audit-pill">${r}</span>`).join("")}</div>
+              </div>
+              <button type="button" class="btn-secondary" onclick='closeAuditModal(); openEditModal(${JSON.stringify(p.id)});'>✏️ إكمال</button>
+            </div>
+          `).join("")
+        : `<p style="text-align:center;color:var(--success);font-weight:700;padding:14px 0;">✓ لا توجد نواقص حالياً</p>`;
+
+      document.getElementById("auditModal").classList.add("open");
+    }
+    function closeAuditModal() { document.getElementById("auditModal").classList.remove("open"); }
 
     async function importBudgetPack24() {
       if (!(await ensureAdmin())) return;
       if (!confirm("إضافة أو تحديث حزمة الدخل المحدود (24 منتجاً) في Supabase؟")) return;
       const { error } = await supabaseClient.from("products").upsert(BUDGET_PACK_24, { onConflict: "id" });
       if (error) return alert("تعذر الإضافة: " + error.message);
-
-      const careSpecs = {
-        1001: "ترطيب يومي للشفاه", 1002: "عناية سريعة للوجه", 1003: "ترطيب اليدين", 1004: "تنظيف لطيف",
-        1005: "تقشير وعناية", 1006: "ترطيب عميق", 1007: "حماية يومية", 1008: "تصفيف سهل"
-      };
-      const toolSpecs = { 1021: "دقة للأعمال الخفيفة", 1022: "عزل آمن للتوصيلات" };
-
-      Object.entries(careSpecs).forEach(([id, care_specs]) => { localExtraSpecs[id] = { ...(localExtraSpecs[id] || {}), care_specs }; });
-      Object.entries(toolSpecs).forEach(([id, tool_specs]) => { localExtraSpecs[id] = { ...(localExtraSpecs[id] || {}), tool_specs }; });
-      localStorage.setItem(EXTRA_SPECS_KEY, JSON.stringify(localExtraSpecs));
-
-      await loadProducts();
-      alert("تمت إضافة حزمة الـ 24 منتجاً بنجاح.");
+      await loadProducts(); alert("تمت إضافة حزمة الـ 24 منتجاً بنجاح.");
     }
 
     async function importStationeryPack12() {
@@ -985,17 +996,7 @@
       if (!confirm("إضافة أو تحديث حزمة المكتبة والقرطاسية (12 منتجاً) في Supabase؟")) return;
       const { error } = await supabaseClient.from("products").upsert(STATIONERY_PACK_12, { onConflict: "id" });
       if (error) return alert("تعذر الإضافة: " + error.message);
-
-      const studySpecs = {
-        1025: "A4 - 200 ورقة",
-        1026: "A4 - 80gsm",
-        1032: "مناسبة للثانوية والجامعة"
-      };
-      Object.entries(studySpecs).forEach(([id, study_specs]) => { localExtraSpecs[id] = { ...(localExtraSpecs[id] || {}), study_specs }; });
-      localStorage.setItem(EXTRA_SPECS_KEY, JSON.stringify(localExtraSpecs));
-
-      await loadProducts();
-      alert("تمت إضافة حزمة المكتبة والقرطاسية بنجاح.");
+      await loadProducts(); alert("تمت إضافة حزمة المكتبة والقرطاسية بنجاح.");
     }
 
     function renderProducts() {
@@ -1003,12 +1004,10 @@
       const list = products.filter(p => {
         if ((onlySaved || selectedCategory === "المفضلة") && !savedIds.includes(p.id)) return false;
         if (selectedCategory !== "الكل" && selectedCategory !== "المفضلة" && p.category !== selectedCategory) return false;
-
         const price = Number(p.price || 0);
         if (priceFilter === "under10" && price >= 10000) return false;
         if (priceFilter === "10to50" && (price < 10000 || price > 50000)) return false;
         if (priceFilter === "over50" && price <= 50000) return false;
-
         const hay = `${p.name} ${p.category} ${p.perfume_specs || ""} ${getDescription(p)} ${getCareSpecs(p)} ${getStudySpecs(p)} ${getToolSpecs(p)}`.toLowerCase();
         return hay.includes(q);
       });
@@ -1020,9 +1019,7 @@
       document.getElementById("productsCount").textContent = list.length;
       const grid = document.getElementById("productsGrid");
       if (!list.length) {
-        const msg = (onlySaved || selectedCategory === "المفضلة")
-          ? "لا توجد منتجات في المفضلة بعد. اضغط ♡ على أي منتج لحفظه."
-          : "لا توجد منتجات مطابقة للفلاتر الحالية.";
+        const msg = (onlySaved || selectedCategory === "المفضلة") ? "لا توجد منتجات في المفضلة بعد." : "لا توجد منتجات مطابقة للفلاتر الحالية.";
         grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:var(--muted);padding:24px 0;">${msg}</p>`;
         return;
       }
@@ -1060,31 +1057,13 @@
                   <button style="color:var(--danger);" onclick='deleteProduct(${JSON.stringify(p.id)})'>🗑 حذف</button>
                 </div>` : ""}
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
-    // CCTV Pack Builder Logic
-    function openCctvPackModal() {
-      cctvCount = 4;
-      cctvPlace = "منزل 🏠";
-      updateCctvPackUI();
-      document.getElementById("cctvPackModal").classList.add("open");
-    }
-
-    function closeCctvPackModal() {
-      document.getElementById("cctvPackModal").classList.remove("open");
-    }
-
-    function setCctvPackCount(n) {
-      cctvCount = n;
-      document.getElementById("cctvCount2").classList.toggle("active", n === 2);
-      document.getElementById("cctvCount4").classList.toggle("active", n === 4);
-      document.getElementById("cctvCount8").classList.toggle("active", n === 8);
-      updateCctvPackUI();
-    }
-
+    function openCctvPackModal() { cctvCount = 4; cctvPlace = "منزل 🏠"; updateCctvPackUI(); document.getElementById("cctvPackModal").classList.add("open"); }
+    function closeCctvPackModal() { document.getElementById("cctvPackModal").classList.remove("open"); }
+    function setCctvPackCount(n) { cctvCount = n; ["2","4","8"].forEach(k => document.getElementById("cctvCount"+k).classList.toggle("active", n === Number(k))); updateCctvPackUI(); }
     function setCctvPackPlace(place) {
       cctvPlace = place;
       document.getElementById("cctvPlaceHome").classList.toggle("active", place.includes("منزل"));
@@ -1092,87 +1071,29 @@
       document.getElementById("cctvPlaceOffice").classList.toggle("active", place.includes("مكتب"));
       updateCctvPackUI();
     }
-
     function getCctvPackSpecs() {
-      let price = 0;
-      let items = [];
-
-      if (cctvCount === 2) {
-        price = 105000;
-        items = [
-          "📹 2 كاميرات مراقبة HD خارجي/داخلي (Full HD 2MP)",
-          "⏺️ جهاز تسجيل DVR 4 قنوات بدقة عالية",
-          "🔌 محول طاقة رئيسي + وصلات BNC وDC",
-          "💾 هارد تخزين 500GB مخصص للمراقبة",
-          "📦 ملحقات وبوكسات حماية ضد المطر"
-        ];
-      } else if (cctvCount === 4) {
-        price = 165000;
-        items = [
-          "📹 4 كاميرات مراقبة HD خارجي/داخلي (Full HD 2MP)",
-          "⏺️ جهاز تسجيل DVR 4 قنوات بدقة Full HD",
-          "🔌 محولات طاقة وكيبلات توصيل متكاملة (BNC + DC)",
-          "💾 هارد تخزين 1TB مخصص للمراقبة",
-          "📦 ملحقات وبوكسات حماية ضد المطر"
-        ];
-      } else if (cctvCount === 8) {
-        price = 310000;
-        items = [
-          "📹 8 كاميرات مراقبة HD خارجي/داخلي (Full HD 2MP)",
-          "⏺️ جهاز تسجيل DVR 8 قنوات بدقة Full HD",
-          "🔌 وحدة توزيع طاقة (Power Supply Box) مع الملحقات",
-          "💾 هارد تخزين 2TB مخصص للمراقبة",
-          "📦 بوكسات حماية وتوصيلات متكاملة"
-        ];
-      }
-
-      return { price, items };
+      if (cctvCount === 2) return { price: 105000, items: ["📹 2 كاميرات مراقبة Full HD", "⏺️ DVR 4 قنوات", "🔌 محول طاقة + وصلات", "💾 هارد 500GB"] };
+      if (cctvCount === 8) return { price: 310000, items: ["📹 8 كاميرات مراقبة Full HD", "⏺️ DVR 8 قنوات", "🔌 وحدة توزيع طاقة", "💾 هارد 2TB"] };
+      return { price: 165000, items: ["📹 4 كاميرات مراقبة Full HD", "⏺️ DVR 4 قنوات", "🔌 محولات وكيبلات متكاملة", "💾 هارد 1TB"] };
     }
-
     function updateCctvPackUI() {
       const pack = getCctvPackSpecs();
-      const itemsEl = document.getElementById("cctvPackItems");
-      itemsEl.innerHTML = pack.items.map(it => `
-        <div class="pack-item-line">
-          <span style="color:var(--primary);">✓</span>
-          <span>${it}</span>
-        </div>
-      `).join("");
-
+      document.getElementById("cctvPackItems").innerHTML = pack.items.map(it => `<div class="pack-item-line"><span style="color:var(--primary);">✓</span><span>${it}</span></div>`).join("");
       document.getElementById("cctvPackPrice").textContent = formatPrice(pack.price);
       document.getElementById("cctvPackTotal").textContent = formatPrice(pack.price + BAGHDAD_DELIVERY_FEE);
     }
-
     function addCctvPackToCart() {
       const pack = getCctvPackSpecs();
-      const installerChecked = document.getElementById("cctvNeedInstaller").checked;
-
-      const packId = `cctv-pack-${cctvCount}-${Date.now()}`;
-      const packItem = {
-        id: packId,
-        name: `باقة كاميرات مراقبة (${cctvCount} كاميرات) - ${cctvPlace}`,
-        category: "كاميرات المراقبة",
-        price: pack.price,
-        qty: 1,
-        stock: 5,
-        isPack: true,
-        packDetails: pack.items.join(" | ")
-      };
-
-      cart.push(packItem);
-      if (installerChecked) {
-        needsInstaller = true;
-      }
-
-      saveCart();
-      closeCctvPackModal();
-      openCartModal();
+      cart.push({ id: `cctv-pack-${cctvCount}-${Date.now()}`, name: `باقة كاميرات مراقبة (${cctvCount} كاميرات) - ${cctvPlace}`, category: "كاميرات المراقبة", price: pack.price, qty: 1, stock: 5, isPack: true });
+      if (document.getElementById("cctvNeedInstaller").checked) needsInstaller = true;
+      saveCart(); closeCctvPackModal(); openCartModal();
     }
 
-    function openGallery(id) {
+    function openGallery(id, skipHashUpdate = false) {
       const p = products.find(x => x.id === id);
       if (!p) return;
       activeGalleryProduct = p;
+      if (!skipHashUpdate) history.replaceState(null, "", `#product=${encodeURIComponent(String(p.id))}`);
       const imgs = getProductImages(p);
       galleryImages = imgs.length ? imgs : [""];
       galleryIndex = 0;
@@ -1180,53 +1101,34 @@
       document.getElementById("galleryPrice").textContent = formatPrice(p.price);
       const tag = getSpecBadge(p);
       const tagEl = document.getElementById("galleryTag");
-      tagEl.style.display = tag ? "inline-block" : "none";
-      tagEl.textContent = tag || "";
-
+      tagEl.style.display = tag ? "inline-block" : "none"; tagEl.textContent = tag || "";
       const desc = getDescription(p);
       const descBox = document.getElementById("galleryDescBox");
-      if (desc) {
-        document.getElementById("galleryDescText").textContent = desc;
-        descBox.style.display = "block";
-      } else {
-        descBox.style.display = "none";
-      }
-
+      if (desc) { document.getElementById("galleryDescText").textContent = desc; descBox.style.display = "block"; } else descBox.style.display = "none";
       const avail = isAvailable(p);
       const stockEl = document.getElementById("galleryStock");
       stockEl.textContent = avail ? `متوفر (${getStockCount(p)})` : "منتهي";
       stockEl.className = "prod-top-badge " + (avail ? "badge-avail" : "badge-out");
       const addBtn = document.getElementById("galleryAddBtn");
-      addBtn.disabled = !avail;
-      addBtn.onclick = () => { addToCart(p.id); closeGalleryModal(); };
-      updateGallery();
-      document.getElementById("galleryModal").classList.add("open");
+      addBtn.disabled = !avail; addBtn.onclick = () => { addToCart(p.id); closeGalleryModal(); };
+      updateGallery(); document.getElementById("galleryModal").classList.add("open");
     }
 
     function buildProductShareText(p) {
-      const spec = getSpecBadge(p);
+      const url = `${window.location.origin}${window.location.pathname}#product=${encodeURIComponent(String(p.id))}`;
       const desc = getDescription(p);
-      return `كوزمو ستور | ${p.name}\nالسعر: ${formatPrice(p.price)}${spec ? `\nالمواصفات: ${spec}` : ""}${desc ? `\nالوصف: ${desc}` : ""}\nللطلب عبر واتساب: https://wa.me/${WHATSAPP_NUMBER}`;
+      return `كوزمو ستور | ${p.name}\nالسعر: ${formatPrice(p.price)}${desc ? `\nالوصف: ${desc}` : ""}\nرابط المنتج: ${url}`;
     }
-
     async function shareActiveProduct() {
       if (!activeGalleryProduct) return;
       const text = buildProductShareText(activeGalleryProduct);
-      if (navigator.share) {
-        try { await navigator.share({ title: activeGalleryProduct.name, text }); return; } catch {}
-      }
+      if (navigator.share) { try { await navigator.share({ title: activeGalleryProduct.name, text }); return; } catch {} }
       await copyActiveProductText();
     }
-
     async function copyActiveProductText() {
       if (!activeGalleryProduct) return;
       const text = buildProductShareText(activeGalleryProduct);
-      try {
-        await navigator.clipboard.writeText(text);
-        alert("تم نسخ تفاصيل المنتج.");
-      } catch {
-        alert(text);
-      }
+      try { await navigator.clipboard.writeText(text); alert("تم نسخ رابط وتفاصيل المنتج."); } catch { alert(text); }
     }
 
     function updateGallery() {
@@ -1234,12 +1136,14 @@
       const multi = galleryImages.length > 1;
       document.getElementById("galleryPrevBtn").style.display = multi ? "block" : "none";
       document.getElementById("galleryNextBtn").style.display = multi ? "block" : "none";
-      document.getElementById("galleryThumbs").innerHTML = multi
-        ? galleryImages.map((u, i) => `<img src="${u}" class="${i === galleryIndex ? "active" : ""}" onclick="galleryIndex=${i};updateGallery()">`).join("")
-        : "";
+      document.getElementById("galleryThumbs").innerHTML = multi ? galleryImages.map((u, i) => `<img src="${u}" class="${i === galleryIndex ? "active" : ""}" onclick="galleryIndex=${i};updateGallery()">`).join("") : "";
     }
     function changeGallery(d) { galleryIndex = (galleryIndex + d + galleryImages.length) % galleryImages.length; updateGallery(); }
-    function closeGalleryModal() { document.getElementById("galleryModal").classList.remove("open"); }
+    function closeGalleryModal() {
+      document.getElementById("galleryModal").classList.remove("open");
+      activeGalleryProduct = null;
+      if (window.location.hash.startsWith("#product=")) history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
 
     function saveCart() {
       localStorage.setItem("cosmo_cart", JSON.stringify(cart));
@@ -1258,18 +1162,55 @@
         if (existing.qty >= maxStock) return alert(`الكمية المتوفرة ${maxStock} فقط.`);
         existing.qty += 1;
       } else {
-        cart.push({
-          id: p.id, name: p.name, category: p.category, price: p.price, qty: 1, stock: maxStock,
-          perfume_specs: p.perfume_specs || null, care_specs: getCareSpecs(p) || null,
-          study_specs: getStudySpecs(p) || null, tool_specs: getToolSpecs(p) || null
-        });
+        cart.push({ id: p.id, name: p.name, category: p.category, price: p.price, qty: 1, stock: maxStock });
       }
-      saveCart();
-      showToast(`تمت إضافة "${p.name.slice(0, 22)}${p.name.length > 22 ? '...' : ''}" للسلة ✓`);
+      saveCart(); showToast(`تمت إضافة "${p.name.slice(0, 22)}${p.name.length > 22 ? '...' : ''}" للسلة ✓`);
     }
 
-    function openCartModal() {
+    // Feature 3: Reconcile cart with live Supabase data
+    async function reconcileCartWithSupabase() {
+      const notices = [];
+      const regularIds = cart.filter(i => !i.isPack).map(i => i.id);
+      if (!regularIds.length) return notices;
+
+      try {
+        const { data, error } = await supabaseClient.from("products").select("id,name,price,stock,in_stock").in("id", regularIds);
+        if (error || !Array.isArray(data)) return notices;
+        const freshMap = new Map(data.map(row => [String(row.id), row]));
+        const nextCart = [];
+
+        for (const item of cart) {
+          if (item.isPack) { nextCart.push(item); continue; }
+          const live = freshMap.get(String(item.id));
+          if (!live) { notices.push(`تمت إزالة "${item.name}" لأنه لم يعد متوفراً.`); continue; }
+          const liveStock = getStockCount(live);
+          const livePrice = Number(live.price || 0);
+          if (liveStock <= 0 || live.in_stock === false) { notices.push(`نفدت كمية "${live.name}" وتمت إزالته من السلة.`); continue; }
+          if (livePrice !== Number(item.price)) { notices.push(`تحدث سعر "${live.name}" إلى ${formatPrice(livePrice)}.`); item.price = livePrice; }
+          if (item.qty > liveStock) { notices.push(`تم تعديل كمية "${live.name}" إلى ${liveStock} حسب المتوفر.`); item.qty = liveStock; }
+          item.name = live.name; item.stock = liveStock;
+          nextCart.push(item);
+        }
+
+        if (notices.length) { cart = nextCart; saveCart(); }
+      } catch {}
+      return notices;
+    }
+
+    async function openCartModal() {
       loadCustomerProfile();
+      const alertEl = document.getElementById("cartSyncAlert");
+      alertEl.style.display = "none";
+
+      if (cart.length) {
+        const notices = await reconcileCartWithSupabase();
+        if (notices.length) {
+          lastCartSyncNotice = notices.join(" • ");
+          alertEl.textContent = "⚠️ تم تحديث السلة وفق قاعدة البيانات: " + lastCartSyncNotice;
+          alertEl.style.display = "block";
+        }
+      }
+
       const box = document.getElementById("cartItemsContainer");
       document.getElementById("cartOrderError").style.display = "none";
       if (!cart.length) {
@@ -1281,15 +1222,7 @@
         let sub = 0;
         box.innerHTML = cart.map((item, i) => {
           sub += item.price * item.qty;
-          return `
-            <div class="cart-item">
-              <div><strong>${item.name}</strong><br><span style="color:var(--muted);">${formatPrice(item.price)} × ${item.qty}</span></div>
-              <div style="display:flex;gap:6px;align-items:center;">
-                <button class="qty-btn" onclick="changeCartQty(${i},-1)">-</button>
-                <strong>${item.qty}</strong>
-                <button class="qty-btn" onclick="changeCartQty(${i},1)">+</button>
-              </div>
-            </div>`;
+          return `<div class="cart-item"><div><strong>${item.name}</strong><br><span style="color:var(--muted);">${formatPrice(item.price)} × ${item.qty}</span></div><div style="display:flex;gap:6px;align-items:center;"><button class="qty-btn" onclick="changeCartQty(${i},-1)">-</button><strong>${item.qty}</strong><button class="qty-btn" onclick="changeCartQty(${i},1)">+</button></div></div>`;
         }).join("");
         document.getElementById("cartSubtotal").textContent = formatPrice(sub);
         document.getElementById("cartDelivery").textContent = formatPrice(BAGHDAD_DELIVERY_FEE);
@@ -1299,13 +1232,11 @@
       if (!hasCam) needsInstaller = false;
       document.getElementById("installerBox").style.display = hasCam ? "block" : "none";
       document.getElementById("needsInstallerCheckbox").checked = needsInstaller;
-      togglePaymentNote();
-      document.getElementById("cartModal").classList.add("open");
+      togglePaymentNote(); document.getElementById("cartModal").classList.add("open");
     }
 
     function changeCartQty(i, d) {
-      const item = cart[i];
-      if (!item) return;
+      const item = cart[i]; if (!item) return;
       const live = products.find(p => p.id === item.id);
       const maxStock = live ? getStockCount(live) : (item.stock || 99);
       const next = item.qty + d;
@@ -1314,7 +1245,6 @@
       else item.qty = next;
       saveCart(); openCartModal();
     }
-
     function closeCartModal() { document.getElementById("cartModal").classList.remove("open"); }
 
     function togglePaymentNote() {
@@ -1329,11 +1259,7 @@
       if (!navigator.geolocation) return;
       document.getElementById("locationStatus").textContent = "جاري التحديد...";
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          customerLocationUrl = `https://maps.google.com/?q=${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`;
-          document.getElementById("locationStatus").textContent = "تم إرفاق الموقع ✓";
-          document.getElementById("clearLocationBtn").style.display = "inline-block";
-        },
+        (pos) => { customerLocationUrl = `https://maps.google.com/?q=${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`; document.getElementById("locationStatus").textContent = "تم إرفاق الموقع ✓"; document.getElementById("clearLocationBtn").style.display = "inline-block"; },
         () => { document.getElementById("locationStatus").textContent = "تم التخطي"; }
       );
     }
@@ -1348,8 +1274,7 @@
       const err = document.getElementById("cartOrderError");
       if (!name || !phone || !addr) { err.textContent = "يرجى إدخال الاسم ورقم الهاتف والعنوان داخل بغداد."; err.style.display = "block"; return; }
       saveCustomerProfile();
-      let sub = 0;
-      let msg = "مرحباً كوزمو ستور | Cosmo Store، طلب جديد:\n";
+      let sub = 0, msg = "مرحباً كوزمو ستور | Cosmo Store، طلب جديد:\n";
       cart.forEach(i => { const s = i.price * i.qty; sub += s; msg += `- ${i.name} (${i.qty}) = ${formatPrice(s)}\n`; });
       msg += `\nمجموع المنتجات: ${formatPrice(sub)}\nتوصيل بغداد: ${formatPrice(BAGHDAD_DELIVERY_FEE)}\nالمجموع النهائي: ${formatPrice(sub + BAGHDAD_DELIVERY_FEE)}\nالدفع: ${pay}`;
       if ((cart.some(i => INSTALLER_CATEGORIES.includes(i.category)) || cart.some(i => i.isPack)) && needsInstaller) msg += `\nطلب منصب كاميرات: نعم`;
@@ -1367,49 +1292,28 @@
     }
 
     function renderImagesPreview() {
-      document.getElementById("existingImagesPreview").innerHTML = currentEditImages.map((u, i) => `
-        <div class="preview-item"><img src="${u}" alt=""><button type="button" class="preview-del" onclick="currentEditImages.splice(${i},1);renderImagesPreview()">×</button></div>
-      `).join("");
+      document.getElementById("existingImagesPreview").innerHTML = currentEditImages.map((u, i) => `<div class="preview-item"><img src="${u}" alt=""><button type="button" class="preview-del" onclick="currentEditImages.splice(${i},1);renderImagesPreview()">×</button></div>`).join("");
     }
 
     async function openProductModal() {
       if (!(await ensureAdmin())) return;
-      document.getElementById("editProdId").value = "";
-      document.getElementById("productModalTitle").textContent = "إضافة منتج";
-      document.getElementById("prodName").value = "";
-      document.getElementById("prodCat").value = "عطور";
-      document.getElementById("prodPerfumeSpecs").value = "";
-      document.getElementById("prodCareSpecs").value = "";
-      document.getElementById("prodStudySpecs").value = "";
-      document.getElementById("prodToolSpecs").value = "";
-      document.getElementById("prodDesc").value = "";
-      document.getElementById("prodPrice").value = "";
-      document.getElementById("prodQty").value = "1";
-      document.getElementById("prodImagesInput").value = "";
-      currentEditImages = []; renderImagesPreview(); toggleCategorySpecsFields();
-      document.getElementById("productModal").classList.add("open");
+      document.getElementById("editProdId").value = ""; document.getElementById("productModalTitle").textContent = "إضافة منتج";
+      ["prodName","prodPerfumeSpecs","prodCareSpecs","prodStudySpecs","prodToolSpecs","prodDesc","prodPrice","prodImagesInput"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("prodCat").value = "عطور"; document.getElementById("prodQty").value = "1";
+      currentEditImages = []; renderImagesPreview(); toggleCategorySpecsFields(); document.getElementById("productModal").classList.add("open");
     }
 
     async function openEditModal(id) {
       if (!(await ensureAdmin())) return;
-      const p = products.find(x => x.id === id);
-      if (!p) return;
-      document.getElementById("editProdId").value = String(p.id);
-      document.getElementById("productModalTitle").textContent = "تعديل المنتج";
-      document.getElementById("prodName").value = p.name;
-      document.getElementById("prodCat").value = p.category;
-      document.getElementById("prodPerfumeSpecs").value = p.perfume_specs || "";
-      document.getElementById("prodCareSpecs").value = getCareSpecs(p);
-      document.getElementById("prodStudySpecs").value = getStudySpecs(p);
-      document.getElementById("prodToolSpecs").value = getToolSpecs(p);
-      document.getElementById("prodDesc").value = getDescription(p);
-      document.getElementById("prodPrice").value = p.price;
-      document.getElementById("prodQty").value = String(getStockCount(p));
-      document.getElementById("prodImagesInput").value = "";
-      currentEditImages = [...getProductImages(p)]; renderImagesPreview(); toggleCategorySpecsFields();
-      document.getElementById("productModal").classList.add("open");
+      const p = products.find(x => x.id === id); if (!p) return;
+      document.getElementById("editProdId").value = String(p.id); document.getElementById("productModalTitle").textContent = "تعديل المنتج";
+      document.getElementById("prodName").value = p.name; document.getElementById("prodCat").value = p.category;
+      document.getElementById("prodPerfumeSpecs").value = p.perfume_specs || ""; document.getElementById("prodCareSpecs").value = getCareSpecs(p);
+      document.getElementById("prodStudySpecs").value = getStudySpecs(p); document.getElementById("prodToolSpecs").value = getToolSpecs(p);
+      document.getElementById("prodDesc").value = getDescription(p); document.getElementById("prodPrice").value = p.price;
+      document.getElementById("prodQty").value = String(getStockCount(p)); document.getElementById("prodImagesInput").value = "";
+      currentEditImages = [...getProductImages(p)]; renderImagesPreview(); toggleCategorySpecsFields(); document.getElementById("productModal").classList.add("open");
     }
-
     function closeProductModal() { document.getElementById("productModal").classList.remove("open"); }
 
     async function uploadFiles(files, folder) {
@@ -1438,16 +1342,12 @@
         const cat = document.getElementById("prodCat").value;
         const qty = Math.max(0, Math.floor(Number(document.getElementById("prodQty").value) || 0));
         const descVal = document.getElementById("prodDesc").value.trim() || null;
-
         const payload = {
-          name: document.getElementById("prodName").value.trim(),
-          category: cat,
-          price: Number(document.getElementById("prodPrice").value),
-          stock: qty, in_stock: qty > 0, images: imgs,
+          name: document.getElementById("prodName").value.trim(), category: cat,
+          price: Number(document.getElementById("prodPrice").value), stock: qty, in_stock: qty > 0, images: imgs,
           perfume_specs: cat === "عطور" ? (document.getElementById("prodPerfumeSpecs").value.trim() || null) : null,
           description: descVal
         };
-
         let savedId = editId;
         if (editId) {
           const idVal = /^\d+$/.test(editId) ? Number(editId) : editId;
@@ -1455,10 +1355,8 @@
           if (error) throw error;
         } else {
           const { data, error } = await supabaseClient.from("products").insert([payload]).select("id").single();
-          if (error) throw error;
-          savedId = data?.id ?? "";
+          if (error) throw error; savedId = data?.id ?? "";
         }
-
         if (savedId !== "") {
           localExtraSpecs[String(savedId)] = {
             care_specs: cat === "تجميل وعناية" ? document.getElementById("prodCareSpecs").value.trim() : "",
@@ -1468,7 +1366,6 @@
           };
           localStorage.setItem(EXTRA_SPECS_KEY, JSON.stringify(localExtraSpecs));
         }
-
         closeProductModal(); await loadProducts();
       } catch (err) { alert(err.message); }
       finally { btn.disabled = false; btn.textContent = "حفظ المنتج"; }
@@ -1482,6 +1379,7 @@
       await loadProducts();
     }
 
+    window.addEventListener("hashchange", checkDeepLinkProduct);
     supabaseClient.auth.onAuthStateChange((_ev, s) => { currentSession = s; isAdmin = Boolean(s?.user?.id === ADMIN_USER_ID); applyAdminUI(); });
     initTheme(); renderCategories(); saveCart(); loadCustomerProfile(); syncAuthState(); loadProducts();
   </script>
