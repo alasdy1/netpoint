@@ -141,7 +141,7 @@
 
     .section-head {
       display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 8px; margin-bottom: 12px; padding: 0 2px;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 10px; padding: 0 2px;
     }
     .section-head h3 { font-size: 1.05rem; font-weight: 800; }
     .section-actions { display: flex; align-items: center; gap: 8px; }
@@ -150,6 +150,20 @@
       border-radius: 999px; padding: 5px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer; outline: none;
     }
     .link-btn { background: none; border: none; color: var(--muted); font-size: 0.86rem; font-weight: 700; cursor: pointer; }
+
+    /* Price Filter Pills */
+    .price-filter-rail {
+      display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 12px; scrollbar-width: none;
+    }
+    .price-filter-rail::-webkit-scrollbar { display: none; }
+    .price-chip {
+      flex: 0 0 auto; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 999px; padding: 6px 14px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      transition: 0.15s;
+    }
+    .price-chip.active {
+      border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark);
+    }
 
     .cctv-banner-btn {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -237,6 +251,21 @@
     .dock-wa strong { display: block; font-size: 0.8rem; font-weight: 800; }
     .dock-wa span { display: block; font-size: 0.73rem; opacity: 0.95; }
 
+    /* Toast Notification */
+    .toast-bar {
+      position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #18181b; color: #fff; padding: 10px 16px; border-radius: 999px;
+      display: flex; align-items: center; gap: 12px; font-size: 0.84rem; font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25); z-index: 300;
+      opacity: 0; pointer-events: none; transition: 0.25s ease;
+      max-width: calc(100% - 28px);
+    }
+    .toast-bar.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+    .toast-bar button {
+      background: var(--primary); color: #fff; border: none; border-radius: 999px;
+      padding: 4px 12px; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6);
       display: none; align-items: center; justify-content: center; z-index: 200; padding: 14px;
@@ -252,9 +281,9 @@
 
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
-    .form-group input, .form-group select {
+    .form-group input, .form-group select, .form-group textarea {
       width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--bg); font-size: 0.9rem; color: var(--text);
+      background: var(--bg); font-size: 0.9rem; color: var(--text); resize: vertical;
     }
     .form-hint { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
     .form-error { display: none; color: var(--danger); font-size: 0.84rem; font-weight: 700; margin-bottom: 10px; }
@@ -275,6 +304,16 @@
     body.dark .summary-box { background: #141122; }
     .summary-line { display: flex; justify-content: space-between; font-size: 0.88rem; color: var(--muted); margin-bottom: 6px; }
     .summary-total { display: flex; justify-content: space-between; font-size: 1rem; font-weight: 800; color: var(--primary-dark); border-top: 1px solid var(--border); padding-top: 8px; }
+
+    /* Product Description Box */
+    .gallery-desc-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; margin-bottom: 12px; font-size: 0.86rem; line-height: 1.6;
+      color: var(--text); white-space: pre-line;
+    }
+    .gallery-desc-title {
+      font-size: 0.78rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 4px;
+    }
 
     .pill-selector { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .pill-opt {
@@ -382,6 +421,14 @@
       </div>
     </div>
 
+    <!-- Price Filters -->
+    <div class="price-filter-rail" id="priceFilterRail">
+      <button class="price-chip active" data-range="all" onclick="setPriceFilter('all')">الكل</button>
+      <button class="price-chip" data-range="under10" onclick="setPriceFilter('under10')">أقل من 10,000 د.ع</button>
+      <button class="price-chip" data-range="10to50" onclick="setPriceFilter('10to50')">10,000 – 50,000 د.ع</button>
+      <button class="price-chip" data-range="over50" onclick="setPriceFilter('over50')">أكثر من 50,000 د.ع</button>
+    </div>
+
     <div class="products-grid" id="productsGrid"></div>
   </div>
 
@@ -400,6 +447,12 @@
       </div>
       <span>💬</span>
     </button>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-bar" id="toastBar">
+    <span id="toastText">تمت الإضافة للسلة ✓</span>
+    <button onclick="hideToast(); openCartModal();">عرض السلة</button>
   </div>
 
   <!-- CCTV Pack Builder Modal -->
@@ -501,6 +554,10 @@
           <label>مواصفات العدد (tool_specs)</label>
           <input type="text" id="prodToolSpecs" placeholder="مثال: 18V - حقيبة متكاملة">
         </div>
+        <div class="form-group">
+          <label>وصف المنتج (يظهر للزبون عند فتح المنتج)</label>
+          <textarea id="prodDesc" rows="3" placeholder="اكتب مميزات المنتج، طريقة الاستخدام، الضمان، أو أي ملاحظة مهمة للزبون..."></textarea>
+        </div>
         <div class="form-group"><label>السعر (د.ع)</label><input type="number" id="prodPrice" min="0" required></div>
         <div class="form-group"><label>الكمية المتوفرة</label><input type="number" id="prodQty" min="0" step="1" required></div>
         <div class="form-group">
@@ -527,6 +584,10 @@
       <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 12px;">
         <strong id="galleryPrice">0 د.ع</strong>
         <span class="prod-top-badge badge-avail" id="galleryStock">متوفر</span>
+      </div>
+      <div class="gallery-desc-box" id="galleryDescBox" style="display:none;">
+        <div class="gallery-desc-title">📝 وصف المنتج</div>
+        <div id="galleryDescText"></div>
       </div>
       <div class="modal-actions-row">
         <button type="button" class="btn-secondary" id="galleryShareBtn" onclick="shareActiveProduct()">📤 مشاركة</button>
@@ -611,10 +672,10 @@
     ];
 
     const DEFAULT_PRODUCTS = [
-      { id: 1, name: "راوتر TP-Link Archer AX72 Pro (Wi-Fi 6)", category: "الراوترات والشبكات", price: 145000, in_stock: true, stock: 10, images: [], perfume_specs: null },
-      { id: 18, name: "أداة كبس فيش شبكة (Crimping Tool)", category: "العدد الكهربائية", price: 12000, in_stock: true, stock: 10, images: [], perfume_specs: null },
-      { id: 32, name: "كاميرا مراقبة خارجية Bullet HD/2MP", category: "كاميرات المراقبة", price: 30000, in_stock: true, stock: 10, images: [], perfume_specs: null },
-      { id: 41, name: "جهاز تسجيل DVR 4 قنوات (4CH)", category: "أجهزة DVR", price: 145000, in_stock: true, stock: 10, images: [], perfume_specs: null }
+      { id: 1, name: "راوتر TP-Link Archer AX72 Pro (Wi-Fi 6)", category: "الراوترات والشبكات", price: 145000, in_stock: true, stock: 10, images: [], perfume_specs: null, description: "راوتر Wi-Fi 6 عالي السرعة مناسب للألعاب والبث 4K." },
+      { id: 18, name: "أداة كبس فيش شبكة (Crimping Tool)", category: "العدد الكهربائية", price: 12000, in_stock: true, stock: 10, images: [], perfume_specs: null, description: "أداة متينة لكبس فيش RJ45 مع قاطعة سلك مدمجة." },
+      { id: 32, name: "كاميرا مراقبة خارجية Bullet HD/2MP", category: "كاميرات المراقبة", price: 30000, in_stock: true, stock: 10, images: [], perfume_specs: null, description: "مقاومة للمطر والغبار مع رؤية ليلية واضحة." },
+      { id: 41, name: "جهاز تسجيل DVR 4 قنوات (4CH)", category: "أجهزة DVR", price: 145000, in_stock: true, stock: 10, images: [], perfume_specs: null, description: "يدعم 4 كاميرات Full HD مع إمكانية المشاهدة عبر الهاتف." }
     ];
 
     const BUDGET_PACK_24 = [
@@ -664,6 +725,7 @@
     let savedIds = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
     let localExtraSpecs = JSON.parse(localStorage.getItem(EXTRA_SPECS_KEY) || "{}");
     let selectedCategory = "الكل";
+    let priceFilter = "all";
     let sortMode = "newest";
     let onlySaved = false;
     let isAdmin = false;
@@ -674,6 +736,7 @@
     let galleryIndex = 0;
     let customerLocationUrl = "";
     let needsInstaller = false;
+    let toastTimer = null;
 
     // CCTV Pack Builder State
     let cctvCount = 4;
@@ -682,6 +745,19 @@
     const formatPrice = (n) => Number(n || 0).toLocaleString("en-US") + " د.ع";
     const getStockCount = (p) => Math.max(0, Math.floor(Number(p?.stock ?? (p?.in_stock ? 1 : 0)) || 0));
     const isAvailable = (p) => getStockCount(p) > 0 && p?.in_stock !== false;
+
+    function showToast(message) {
+      const bar = document.getElementById("toastBar");
+      document.getElementById("toastText").textContent = message;
+      bar.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { bar.classList.remove("show"); }, 2600);
+    }
+
+    function hideToast() {
+      document.getElementById("toastBar").classList.remove("show");
+      if (toastTimer) clearTimeout(toastTimer);
+    }
 
     function saveCustomerProfile() {
       const profile = {
@@ -740,6 +816,10 @@
       return [];
     }
 
+    function getDescription(p) {
+      return (p?.description || localExtraSpecs[String(p?.id)]?.description || "").trim();
+    }
+
     function getCareSpecs(p) {
       if (p?.category !== "تجميل وعناية") return "";
       return (p.care_specs || localExtraSpecs[String(p.id)]?.care_specs || "").trim();
@@ -780,6 +860,14 @@
       renderProducts();
     }
 
+    function setPriceFilter(range) {
+      priceFilter = range;
+      document.querySelectorAll("#priceFilterRail .price-chip").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.range === range);
+      });
+      renderProducts();
+    }
+
     function toggleSavedFilter() {
       onlySaved = !onlySaved;
       selectedCategory = onlySaved ? "المفضلة" : "الكل";
@@ -790,11 +878,15 @@
 
     function resetFilters() {
       selectedCategory = "الكل";
+      priceFilter = "all";
       sortMode = "newest";
       onlySaved = false;
       document.getElementById("searchInput").value = "";
       document.getElementById("sortSelect").value = "newest";
       document.getElementById("savedFilterBtn").classList.remove("active");
+      document.querySelectorAll("#priceFilterRail .price-chip").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.range === "all");
+      });
       renderCategories();
       renderProducts();
     }
@@ -911,7 +1003,13 @@
       const list = products.filter(p => {
         if ((onlySaved || selectedCategory === "المفضلة") && !savedIds.includes(p.id)) return false;
         if (selectedCategory !== "الكل" && selectedCategory !== "المفضلة" && p.category !== selectedCategory) return false;
-        const hay = `${p.name} ${p.category} ${p.perfume_specs || ""} ${getCareSpecs(p)} ${getStudySpecs(p)} ${getToolSpecs(p)}`.toLowerCase();
+
+        const price = Number(p.price || 0);
+        if (priceFilter === "under10" && price >= 10000) return false;
+        if (priceFilter === "10to50" && (price < 10000 || price > 50000)) return false;
+        if (priceFilter === "over50" && price <= 50000) return false;
+
+        const hay = `${p.name} ${p.category} ${p.perfume_specs || ""} ${getDescription(p)} ${getCareSpecs(p)} ${getStudySpecs(p)} ${getToolSpecs(p)}`.toLowerCase();
         return hay.includes(q);
       });
 
@@ -924,7 +1022,7 @@
       if (!list.length) {
         const msg = (onlySaved || selectedCategory === "المفضلة")
           ? "لا توجد منتجات في المفضلة بعد. اضغط ♡ على أي منتج لحفظه."
-          : "لا توجد منتجات مطابقة.";
+          : "لا توجد منتجات مطابقة للفلاتر الحالية.";
         grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:var(--muted);padding:24px 0;">${msg}</p>`;
         return;
       }
@@ -999,7 +1097,6 @@
       let price = 0;
       let items = [];
 
-      // Pricing logic based on count
       if (cctvCount === 2) {
         price = 105000;
         items = [
@@ -1050,7 +1147,6 @@
       const pack = getCctvPackSpecs();
       const installerChecked = document.getElementById("cctvNeedInstaller").checked;
 
-      // Unique identifier for the package
       const packId = `cctv-pack-${cctvCount}-${Date.now()}`;
       const packItem = {
         id: packId,
@@ -1086,6 +1182,16 @@
       const tagEl = document.getElementById("galleryTag");
       tagEl.style.display = tag ? "inline-block" : "none";
       tagEl.textContent = tag || "";
+
+      const desc = getDescription(p);
+      const descBox = document.getElementById("galleryDescBox");
+      if (desc) {
+        document.getElementById("galleryDescText").textContent = desc;
+        descBox.style.display = "block";
+      } else {
+        descBox.style.display = "none";
+      }
+
       const avail = isAvailable(p);
       const stockEl = document.getElementById("galleryStock");
       stockEl.textContent = avail ? `متوفر (${getStockCount(p)})` : "منتهي";
@@ -1099,7 +1205,8 @@
 
     function buildProductShareText(p) {
       const spec = getSpecBadge(p);
-      return `كوزمو ستور | ${p.name}\nالسعر: ${formatPrice(p.price)}${spec ? `\nالمواصفات: ${spec}` : ""}\nللطلب عبر واتساب: https://wa.me/${WHATSAPP_NUMBER}`;
+      const desc = getDescription(p);
+      return `كوزمو ستور | ${p.name}\nالسعر: ${formatPrice(p.price)}${spec ? `\nالمواصفات: ${spec}` : ""}${desc ? `\nالوصف: ${desc}` : ""}\nللطلب عبر واتساب: https://wa.me/${WHATSAPP_NUMBER}`;
     }
 
     async function shareActiveProduct() {
@@ -1158,6 +1265,7 @@
         });
       }
       saveCart();
+      showToast(`تمت إضافة "${p.name.slice(0, 22)}${p.name.length > 22 ? '...' : ''}" للسلة ✓`);
     }
 
     function openCartModal() {
@@ -1274,6 +1382,7 @@
       document.getElementById("prodCareSpecs").value = "";
       document.getElementById("prodStudySpecs").value = "";
       document.getElementById("prodToolSpecs").value = "";
+      document.getElementById("prodDesc").value = "";
       document.getElementById("prodPrice").value = "";
       document.getElementById("prodQty").value = "1";
       document.getElementById("prodImagesInput").value = "";
@@ -1293,6 +1402,7 @@
       document.getElementById("prodCareSpecs").value = getCareSpecs(p);
       document.getElementById("prodStudySpecs").value = getStudySpecs(p);
       document.getElementById("prodToolSpecs").value = getToolSpecs(p);
+      document.getElementById("prodDesc").value = getDescription(p);
       document.getElementById("prodPrice").value = p.price;
       document.getElementById("prodQty").value = String(getStockCount(p));
       document.getElementById("prodImagesInput").value = "";
@@ -1327,13 +1437,17 @@
         if (files.length) imgs = [...imgs, ...(await uploadFiles(files, editId ? `prod-${editId}` : `new-${Date.now()}`))];
         const cat = document.getElementById("prodCat").value;
         const qty = Math.max(0, Math.floor(Number(document.getElementById("prodQty").value) || 0));
+        const descVal = document.getElementById("prodDesc").value.trim() || null;
+
         const payload = {
           name: document.getElementById("prodName").value.trim(),
           category: cat,
           price: Number(document.getElementById("prodPrice").value),
           stock: qty, in_stock: qty > 0, images: imgs,
-          perfume_specs: cat === "عطور" ? (document.getElementById("prodPerfumeSpecs").value.trim() || null) : null
+          perfume_specs: cat === "عطور" ? (document.getElementById("prodPerfumeSpecs").value.trim() || null) : null,
+          description: descVal
         };
+
         let savedId = editId;
         if (editId) {
           const idVal = /^\d+$/.test(editId) ? Number(editId) : editId;
@@ -1344,14 +1458,17 @@
           if (error) throw error;
           savedId = data?.id ?? "";
         }
+
         if (savedId !== "") {
           localExtraSpecs[String(savedId)] = {
             care_specs: cat === "تجميل وعناية" ? document.getElementById("prodCareSpecs").value.trim() : "",
             study_specs: cat === "المكتبة والقرطاسية" ? document.getElementById("prodStudySpecs").value.trim() : "",
-            tool_specs: cat === "العدد الكهربائية" ? document.getElementById("prodToolSpecs").value.trim() : ""
+            tool_specs: cat === "العدد الكهربائية" ? document.getElementById("prodToolSpecs").value.trim() : "",
+            description: descVal || ""
           };
           localStorage.setItem(EXTRA_SPECS_KEY, JSON.stringify(localExtraSpecs));
         }
+
         closeProductModal(); await loadProducts();
       } catch (err) { alert(err.message); }
       finally { btn.disabled = false; btn.textContent = "حفظ المنتج"; }
