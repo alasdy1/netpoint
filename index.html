@@ -454,6 +454,26 @@
     </div>
   </nav>
 
+  <div class="backdrop" id="addressModal">
+    <div class="sheet">
+      <div class="sheet-head"><h3>توصيل إلى — نيت بوينت</h3><button class="close-btn" data-close="addressModal">✕</button></div>
+      <div class="field">
+        <label>المنطقة في بغداد</label>
+        <input type="text" id="addrAreaInput" placeholder="مثال: الأعظمية، الكرادة، المنصور" />
+      </div>
+      <div class="field">
+        <label>الموقع (اختياري)</label>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button type="button" class="tool-btn" id="addrRequestLocationBtn">📍 تحديد الموقع (اختياري)</button>
+          <button type="button" class="mini-btn" id="addrClearLocationBtn" style="display:none;">إزالة</button>
+        </div>
+        <div id="addrLocationStatus" style="font-size:11px; color:var(--muted); margin-top:6px;">لم يتم إرفاق موقع (اختياري).</div>
+      </div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:12px;">توصيل بغداد 5,000 د.ع مدمج مباشرة في سعر كل منتج.</div>
+      <button type="button" class="submit-btn" id="saveAddressBtn">حفظ العنوان</button>
+    </div>
+  </div>
+
   <div class="backdrop" id="addProductModal">
     <div class="sheet">
       <div class="sheet-head"><h3 id="productModalTitle">إضافة منتج — نيت بوينت</h3><button class="close-btn" data-close="addProductModal">✕</button></div>
@@ -568,7 +588,8 @@
       products: "netpoint_products_v1",
       cart: "netpoint_cart_v1",
       favorites: "netpoint_favorites_v1",
-      orders: "netpoint_orders_v1"
+      orders: "netpoint_orders_v1",
+      area: "netpoint_area_v1"
     };
 
     const state = {
@@ -576,6 +597,7 @@
       cart: JSON.parse(localStorage.getItem(STORAGE_KEYS.cart) || "[]"),
       favorites: JSON.parse(localStorage.getItem(STORAGE_KEYS.favorites) || "[]"),
       orders: JSON.parse(localStorage.getItem(STORAGE_KEYS.orders) || "[]"),
+      area: localStorage.getItem(STORAGE_KEYS.area) || "",
       category: "all",
       search: "",
       sort: "default",
@@ -599,22 +621,47 @@
       localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(state.cart));
       localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(state.favorites));
       localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(state.orders));
+      localStorage.setItem(STORAGE_KEYS.area, state.area);
       document.getElementById("dbStatusText").textContent =
         STORE_CONFIG.supabaseUrl ? `Supabase (${state.products.length})` : `محلي (${state.products.length})`;
     }
 
     function updateLocationUI() {
-      const statusEl = document.getElementById("locationStatus");
-      const clearBtn = document.getElementById("clearLocationBtn");
-      const area = document.getElementById("customerArea").value.trim();
+      const area = state.area || document.getElementById("customerArea").value.trim();
       document.getElementById("headerAreaLabel").textContent = area ? `${area} ⌄` : "إضافة عنوان ⌄";
-      if (optionalLocationText) {
-        statusEl.textContent = `تم إرفاق الموقع: ${optionalLocationText}`;
-        clearBtn.style.display = "inline-block";
-      } else {
-        statusEl.textContent = "لم يتم إرفاق موقع (اختياري).";
-        clearBtn.style.display = "none";
+
+      const text = optionalLocationText ? `تم إرفاق الموقع: ${optionalLocationText}` : "لم يتم إرفاق موقع (اختياري).";
+      document.getElementById("locationStatus").textContent = text;
+      document.getElementById("addrLocationStatus").textContent = text;
+      document.getElementById("clearLocationBtn").style.display = optionalLocationText ? "inline-block" : "none";
+      document.getElementById("addrClearLocationBtn").style.display = optionalLocationText ? "inline-block" : "none";
+    }
+
+    function requestGeoLocation() {
+      const msgLoading = "جاري طلب الموقع...";
+      document.getElementById("locationStatus").textContent = msgLoading;
+      document.getElementById("addrLocationStatus").textContent = msgLoading;
+      if (!navigator.geolocation) {
+        const msgNoGeo = "المتصفح لا يدعم تحديد الموقع؛ يمكنك إرسال الطلب بدون موقع.";
+        document.getElementById("locationStatus").textContent = msgNoGeo;
+        document.getElementById("addrLocationStatus").textContent = msgNoGeo;
+        return;
       }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          optionalLocationText = `https://maps.google.com/?q=${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`;
+          updateLocationUI();
+        },
+        () => {
+          optionalLocationText = "";
+          const msgSkip = "تم تخطي الموقع (اختياري) — سيتم إرسال المنطقة فقط.";
+          document.getElementById("locationStatus").textContent = msgSkip;
+          document.getElementById("addrLocationStatus").textContent = msgSkip;
+          document.getElementById("clearLocationBtn").style.display = "none";
+          document.getElementById("addrClearLocationBtn").style.display = "none";
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
     }
 
     function renderCatsAndBrands() {
@@ -762,22 +809,42 @@
         : `<p style="color:var(--muted);font-size:13px;">السلة فارغة حالياً.</p>`;
       list.querySelectorAll("[data-q]").forEach((b) => b.onclick = () => changeQty(b.dataset.q, Number(b.dataset.d)));
       document.getElementById("cameraServiceBox").style.display = hasCameraItems() ? "block" : "none";
+      if (state.area && !document.getElementById("customerArea").value.trim()) {
+        document.getElementById("customerArea").value = state.area;
+      }
       const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
       document.getElementById("totalLabel").textContent = formatIQD(total);
       updateLocationUI();
     }
 
-    function importPreset(items) {
-      const ids = new Set(state.products.map((p) => String(p.id)));
-      state.products = [...items.filter((x) => !ids.has(String(x.id))), ...state.products];
-      persist(); renderProducts();
+    function importPreset(items, presetLabel = "الحزمة") {
+      const incomingIds = new Set(items.map((x) => String(x.id)));
+      const remaining = state.products.filter((p) => !incomingIds.has(String(p.id)));
+      state.products = [...items.map((x) => ({ ...x })), ...remaining];
+
+      state.category = "all";
+      state.onlyFavorites = false;
+      state.search = "";
+      state.sort = "default";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("sortSelect").value = "default";
+      setNav("navHomeBtn");
+
+      persist();
+      renderCatsAndBrands();
+      renderProducts();
+
+      document.getElementById("infoTitle").textContent = "تم الاستيراد";
+      document.getElementById("infoBody").innerHTML =
+        `تمت إضافة/تحديث عناصر <strong>${presetLabel}</strong> (${items.length} منتجات) في نيت بوينت.`;
+      openM("infoModal");
     }
 
     function sendWa() {
       if (!state.cart.length) return alert("أضف منتجاً واحداً على الأقل.");
       const name = document.getElementById("customerName").value.trim() || "غير محدد";
       const phone = document.getElementById("customerPhone").value.trim() || "غير محدد";
-      const area = document.getElementById("customerArea").value.trim() || "بغداد";
+      const area = document.getElementById("customerArea").value.trim() || state.area || "بغداد";
       const payment = document.getElementById("paymentMethod").value;
       const cameraOpt = hasCameraItems() ? document.getElementById("cameraServiceOption").value : "لا ينطبق";
       const lines = state.cart.map((i, idx) => `${idx + 1}. ${i.name} × ${i.qty} = ${formatIQD(i.price * i.qty)}`);
@@ -805,29 +872,27 @@
     const closeM = (id) => document.getElementById(id).classList.remove("open");
     const setNav = (id) => document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.id === id));
 
-    document.getElementById("requestLocationBtn").onclick = () => {
-      const statusEl = document.getElementById("locationStatus");
-      if (!navigator.geolocation) {
-        statusEl.textContent = "المتصفح لا يدعم تحديد الموقع؛ يمكنك إرسال الطلب بدون موقع.";
-        return;
-      }
-      statusEl.textContent = "جاري طلب الموقع...";
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          optionalLocationText = `https://maps.google.com/?q=${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`;
-          updateLocationUI();
-        },
-        () => {
-          optionalLocationText = "";
-          statusEl.textContent = "تم تخطي الموقع (اختياري) — سيتم إرسال المنطقة فقط.";
-          document.getElementById("clearLocationBtn").style.display = "none";
-        },
-        { enableHighAccuracy: true, timeout: 10000 }
-      );
+    document.getElementById("addressHeaderBtn").onclick = () => {
+      document.getElementById("addrAreaInput").value = state.area || document.getElementById("customerArea").value.trim();
+      updateLocationUI();
+      openM("addressModal");
     };
+    document.getElementById("saveAddressBtn").onclick = () => {
+      state.area = document.getElementById("addrAreaInput").value.trim();
+      document.getElementById("customerArea").value = state.area;
+      persist();
+      updateLocationUI();
+      closeM("addressModal");
+    };
+    document.getElementById("addrRequestLocationBtn").onclick = requestGeoLocation;
+    document.getElementById("requestLocationBtn").onclick = requestGeoLocation;
+    document.getElementById("addrClearLocationBtn").onclick = () => { optionalLocationText = ""; updateLocationUI(); };
     document.getElementById("clearLocationBtn").onclick = () => { optionalLocationText = ""; updateLocationUI(); };
-    document.getElementById("customerArea").oninput = updateLocationUI;
-    document.getElementById("addressHeaderBtn").onclick = () => { renderCartModal(); openM("cartModal"); };
+    document.getElementById("customerArea").oninput = () => {
+      state.area = document.getElementById("customerArea").value.trim();
+      persist();
+      updateLocationUI();
+    };
 
     document.getElementById("openAddProductBtn").onclick = () => {
       document.getElementById("productModalTitle").textContent = "إضافة منتج — نيت بوينت";
@@ -835,10 +900,21 @@
       document.getElementById("addProductForm").reset();
       openM("addProductModal");
     };
-    document.getElementById("importBundle24Btn").onclick = () => importPreset(BUNDLE_24_ITEMS);
-    document.getElementById("importStationeryBtn").onclick = () => importPreset(STATIONERY_ITEMS);
+    document.getElementById("importBundle24Btn").onclick = () => importPreset(BUNDLE_24_ITEMS, "حزمة 24");
+    document.getElementById("importStationeryBtn").onclick = () => importPreset(STATIONERY_ITEMS, "القرطاسية");
     document.getElementById("heroBannerBtn").onclick = () => { state.category = "offers"; renderCatsAndBrands(); renderProducts(); };
-    document.getElementById("showAllCatsBtn").onclick = () => { state.category = "all"; state.onlyFavorites = false; renderCatsAndBrands(); renderProducts(); };
+    document.getElementById("showAllCatsBtn").onclick = () => {
+      state.category = "all";
+      state.onlyFavorites = false;
+      state.search = "";
+      state.sort = "default";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("sortSelect").value = "default";
+      setNav("navHomeBtn");
+      renderCatsAndBrands();
+      renderProducts();
+      document.getElementById("productsHeading").scrollIntoView({ behavior: "smooth" });
+    };
     document.getElementById("resetBrandBtn").onclick = () => document.getElementById("navHomeBtn").click();
     document.getElementById("waHeaderBtn").onclick = () => state.cart.length ? sendWa() : window.open(`https://wa.me/${toWaPhone(STORE_CONFIG.whatsapp)}`, "_blank", "noopener,noreferrer");
     document.getElementById("sendWhatsappOrderBtn").onclick = sendWa;
