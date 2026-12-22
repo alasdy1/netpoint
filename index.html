@@ -379,6 +379,32 @@
       font-weight: 900;
       cursor: pointer;
     }
+    .switch-btn {
+      width: 100%;
+      border: 1px solid var(--teal);
+      border-radius: 14px;
+      background: #f0fdfa;
+      color: var(--teal-dark);
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .pin-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .pin-error {
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 6px;
+      min-height: 18px;
+    }
     .cart-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px; }
     .qty-box { display: flex; align-items: center; gap: 6px; }
     .qty-box button { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-weight: 800; }
@@ -413,7 +439,7 @@
     <div class="hero-banner" id="heroBannerBtn">
       <div>
         <h3>عروض نيت بوينت • NET POINT</h3>
-        <p>توصيل بغداد 5,000 د.ع مدمج بالسعر • تركيب كاميرات اختياري</p>
+        <p>الأسعار المعروضة هي السعر النهائي شامل التوصيل • تركيب كاميرات اختياري</p>
       </div>
       <div class="hero-badge">واتساب<br/>07748006111</div>
     </div>
@@ -424,7 +450,7 @@
     </div>
     <div class="brands-scroll" id="brandsScroll"></div>
 
-    <div class="toolbar">
+    <div class="toolbar" id="adminToolbar">
       <div class="toolbar-left">
         <button class="tool-btn" id="openAddProductBtn">+ إضافة منتج</button>
         <button class="tool-btn" id="lowStockBtn">النواقص</button>
@@ -450,7 +476,7 @@
       <button class="nav-btn" id="navCartBtn"><span>🛒</span><span id="navCartLabel">السلة (0)</span></button>
       <button class="nav-btn" id="navOrdersBtn"><span>📄</span><span>طلباتي</span></button>
       <button class="nav-btn" id="navFavBtn"><span>♡</span><span>المفضلة</span></button>
-      <button class="nav-btn" id="navAdminBtn"><span>👤</span><span>حسابي</span></button>
+      <button class="nav-btn" id="navAdminBtn"><span>👤</span><span id="navAccountLabel">حسابي</span></button>
     </div>
   </nav>
 
@@ -469,7 +495,6 @@
         </div>
         <div id="addrLocationStatus" style="font-size:11px; color:var(--muted); margin-top:6px;">لم يتم إرفاق موقع (اختياري).</div>
       </div>
-      <div style="font-size:12px; color:var(--muted); margin-bottom:12px;">توصيل بغداد 5,000 د.ع مدمج مباشرة في سعر كل منتج.</div>
       <button type="button" class="submit-btn" id="saveAddressBtn">حفظ العنوان</button>
     </div>
   </div>
@@ -481,7 +506,7 @@
         <input type="hidden" id="editProductId" />
         <div class="field"><label>اسم المنتج</label><input type="text" id="prodName" required /></div>
         <div class="field"><label>القسم</label><select id="prodCategory"></select></div>
-        <div class="field"><label>السعر الأساسي قبل التوصيل (د.ع)</label><input type="number" id="prodPrice" required min="500" step="250" /></div>
+        <div class="field"><label>السعر قبل الدمج التلقائي (د.ع)</label><input type="number" id="prodPrice" required min="500" step="250" /></div>
         <div class="field"><label>الكمية</label><input type="number" id="prodStock" value="5" min="0" /></div>
         <div class="field"><label>رابط الصورة (اختياري)</label><input type="url" id="prodImage" /></div>
         <div class="field"><label><input type="checkbox" id="prodIsOffer" style="width:auto;" /> عرض خاص</label></div>
@@ -535,9 +560,27 @@
       </div>
 
       <div style="font-size:14px; font-weight:900; margin-bottom:10px;">
-        الإجمالي شامل التوصيل: <span id="totalLabel">0 د.ع</span>
+        السعر النهائي شامل التوصيل: <span id="totalLabel">0 د.ع</span>
       </div>
       <button class="submit-btn" id="sendWhatsappOrderBtn">إرسال الطلب عبر واتساب</button>
+    </div>
+  </div>
+
+  <div class="backdrop" id="accountModal">
+    <div class="sheet">
+      <div class="sheet-head"><h3>حسابي — نيت بوينت</h3><button class="close-btn" data-close="accountModal">✕</button></div>
+      <div id="accountBody" style="font-size:13px; line-height:1.7; color:var(--muted);"></div>
+
+      <div class="pin-box" id="adminPinBox">
+        <div class="field" style="margin-bottom:8px;">
+          <label for="adminPinInput">رمز PIN للدخول إلى حساب الأدمن</label>
+          <input type="password" id="adminPinInput" inputmode="numeric" maxlength="12" placeholder="أدخل رمز الأدمن" />
+        </div>
+        <button type="button" class="submit-btn" id="unlockAdminBtn">فتح حساب الأدمن</button>
+        <div class="pin-error" id="adminPinError"></div>
+      </div>
+
+      <button type="button" class="switch-btn" id="switchAccountModeBtn">التبديل إلى حساب شخصي</button>
     </div>
   </div>
 
@@ -554,24 +597,27 @@
       englishName: "NET POINT",
       whatsapp: "07748006111",
       deliveryFee: 5000,
+      adminPin: "2026",
       supabaseUrl: "",
       supabaseAnonKey: "",
       supabaseTable: "products"
     };
+
+    const CCTV_SVG = `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12.5 16.5 6l3 6.5-14.5 6.5z"/><path d="M11 15.2 13 20H8l1.2-4.2"/><circle cx="17.5" cy="10.2" r="1.3" fill="#15803d"/></svg>`;
 
     const CATEGORIES = [
       { id: "offers", label: "عروض", bg: "#fef3c7", fg: "#b45309", icon: "🔥" },
       { id: "عناية", label: "عناية", bg: "#ccfbf1", fg: "#0f766e", icon: "✨" },
       { id: "عطور", label: "عطور", bg: "#ede9fe", fg: "#6d28d9", icon: "🧴" },
       { id: "إلكترونيات", label: "إلكترونيات", bg: "#dbeafe", fg: "#1d4ed8", icon: "⚡" },
-      { id: "كاميرات", label: "كاميرات", bg: "#dcfce7", fg: "#15803d", icon: "📷" },
+      { id: "كاميرات", label: "كاميرات", bg: "#dcfce7", fg: "#15803d", svg: CCTV_SVG },
       { id: "DVR", label: "DVR", bg: "#f3f4f6", fg: "#111827", icon: "⏺️" },
       { id: "شبكات", label: "شبكات", bg: "#cffafe", fg: "#0e7490", icon: "📶" },
       { id: "أدوات", label: "أدوات", bg: "#ffedd5", fg: "#c2410c", icon: "🔧" },
       { id: "المكتبة والقرطاسية", label: "قرطاسية", bg: "#fef9c3", fg: "#a16207", icon: "📚" }
     ];
 
-    const BRANDS = ["NET POINT", "HIKVISION", "TP-LINK", "COSRX", "LANCÔME", "BEAVER"];
+    const BRANDS = ["TP-LINK", "HIKVISION", "TENDA", "DAHUA (دهوا)"];
 
     const BUNDLE_24_ITEMS = [
       { id: "b24-net-1", name: "راوتر منزلي مزدوج النطاق", category: "شبكات", price: 45000, stock: 6, image: "" },
@@ -589,7 +635,8 @@
       cart: "netpoint_cart_v1",
       favorites: "netpoint_favorites_v1",
       orders: "netpoint_orders_v1",
-      area: "netpoint_area_v1"
+      area: "netpoint_area_v1",
+      accountMode: "netpoint_account_mode_v1"
     };
 
     const state = {
@@ -598,6 +645,7 @@
       favorites: JSON.parse(localStorage.getItem(STORAGE_KEYS.favorites) || "[]"),
       orders: JSON.parse(localStorage.getItem(STORAGE_KEYS.orders) || "[]"),
       area: localStorage.getItem(STORAGE_KEYS.area) || "",
+      accountMode: localStorage.getItem(STORAGE_KEYS.accountMode) || "personal",
       category: "all",
       search: "",
       sort: "default",
@@ -615,6 +663,7 @@
       const d = String(local || "").replace(/\D/g, "");
       return d.startsWith("07") ? "964" + d.slice(1) : d;
     };
+    const isAdmin = () => state.accountMode === "admin";
 
     function persist() {
       localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(state.products));
@@ -622,14 +671,29 @@
       localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(state.favorites));
       localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(state.orders));
       localStorage.setItem(STORAGE_KEYS.area, state.area);
+      localStorage.setItem(STORAGE_KEYS.accountMode, state.accountMode);
       document.getElementById("dbStatusText").textContent =
         STORE_CONFIG.supabaseUrl ? `Supabase (${state.products.length})` : `محلي (${state.products.length})`;
+    }
+
+    function applyAccountModeUI() {
+      const admin = isAdmin();
+      document.getElementById("adminToolbar").style.display = admin ? "flex" : "none";
+      document.getElementById("navAccountLabel").textContent = admin ? "الأدمن" : "شخصي";
+      document.getElementById("accountBody").innerHTML = `
+        <div>الوضع الحالي: <strong id="accountModeBadge">${admin ? "حساب الأدمن (مفتوح)" : "حساب شخصي (مقفل)"}</strong></div>
+        <div>المنتجات: <strong>${state.products.length}</strong></div>
+        <div>واتساب: <strong>${STORE_CONFIG.whatsapp}</strong></div>
+        <div>التسعير: <strong>السعر النهائي شامل التوصيل</strong></div>
+      `;
+      document.getElementById("adminPinBox").style.display = admin ? "none" : "block";
+      document.getElementById("switchAccountModeBtn").style.display = admin ? "block" : "none";
+      document.getElementById("switchAccountModeBtn").textContent = "التبديل إلى حساب شخصي";
     }
 
     function updateLocationUI() {
       const area = state.area || document.getElementById("customerArea").value.trim();
       document.getElementById("headerAreaLabel").textContent = area ? `${area} ⌄` : "إضافة عنوان ⌄";
-
       const text = optionalLocationText ? `تم إرفاق الموقع: ${optionalLocationText}` : "لم يتم إرفاق موقع (اختياري).";
       document.getElementById("locationStatus").textContent = text;
       document.getElementById("addrLocationStatus").textContent = text;
@@ -667,7 +731,7 @@
     function renderCatsAndBrands() {
       document.getElementById("catsScroll").innerHTML = CATEGORIES.map((c) => `
         <button class="cat-item ${state.category === c.id ? "active" : ""}" data-cat="${c.id}">
-          <div class="cat-ring" style="background:${c.bg}; color:${c.fg}; font-size:26px;">${c.icon}</div>
+          <div class="cat-ring" style="background:${c.bg}; color:${c.fg}; font-size:26px;">${c.svg || c.icon}</div>
           <span class="cat-name">${c.label}</span>
         </button>
       `).join("");
@@ -686,7 +750,7 @@
       ).join("");
       document.getElementById("brandsScroll").querySelectorAll("[data-brand]").forEach((b) => {
         b.onclick = () => {
-          state.search = b.dataset.brand === "NET POINT" ? "" : b.dataset.brand;
+          state.search = b.dataset.brand.replace(/\s*\(.*\)/, "");
           document.getElementById("searchInput").value = state.search;
           renderProducts();
         };
@@ -721,23 +785,26 @@
         persist();
         return;
       }
+      const admin = isAdmin();
       grid.innerHTML = list.map((p) => {
         const fav = state.favorites.includes(String(p.id));
         const unitPrice = getAllInPrice(p.price);
         return `
           <article class="prod-card">
             <div class="prod-img-wrap">
-              ${p.image ? `<img src="${p.image}" alt="${p.name}" />` : `<span style="font-size:34px;">📦</span>`}
+              ${p.image ? `<img src="${p.image}" alt="${p.name}" />` : `<span style="font-size:34px;">${p.category === "كاميرات" ? CCTV_SVG : "📦"}</span>`}
               <button class="heart-btn ${fav ? "active" : ""}" data-fav="${p.id}">${fav ? "♥" : "♡"}</button>
               <button class="plus-btn" data-add="${p.id}" title="إضافة للسلة">+</button>
             </div>
             <div class="prod-cat">${p.category} • متوفر (${p.stock ?? 5})</div>
             <div class="prod-title">${p.name}</div>
-            <div class="prod-price">${formatIQD(unitPrice)}</div>
-            <div class="prod-actions">
-              <button class="mini-btn" data-edit="${p.id}">تعديل</button>
-              <button class="mini-btn" data-del="${p.id}">حذف</button>
-            </div>
+            <div class="prod-price">${formatIQD(unitPrice)} (شامل التوصيل)</div>
+            ${admin ? `
+              <div class="prod-actions">
+                <button class="mini-btn" data-edit="${p.id}">تعديل</button>
+                <button class="mini-btn" data-del="${p.id}">حذف</button>
+              </div>
+            ` : ""}
           </article>
         `;
       }).join("");
@@ -758,6 +825,7 @@
     }
 
     function openEditProduct(id) {
+      if (!isAdmin()) return;
       const prod = state.products.find((p) => String(p.id) === String(id));
       if (!prod) return;
       document.getElementById("productModalTitle").textContent = "تعديل منتج — نيت بوينت";
@@ -805,7 +873,7 @@
     function renderCartModal() {
       const list = document.getElementById("cartList");
       list.innerHTML = state.cart.length
-        ? state.cart.map((i) => `<div class="cart-row"><div><strong>${i.name}</strong><div style="font-size:11px;color:var(--muted);">${formatIQD(i.price)} شامل التوصيل</div></div><div class="qty-box"><button data-q="${i.id}" data-d="-1">−</button><span>${i.qty}</span><button data-q="${i.id}" data-d="1">+</button></div></div>`).join("")
+        ? state.cart.map((i) => `<div class="cart-row"><div><strong>${i.name}</strong><div style="font-size:11px;color:var(--muted);">السعر النهائي شامل التوصيل: ${formatIQD(i.price)}</div></div><div class="qty-box"><button data-q="${i.id}" data-d="-1">−</button><span>${i.qty}</span><button data-q="${i.id}" data-d="1">+</button></div></div>`).join("")
         : `<p style="color:var(--muted);font-size:13px;">السلة فارغة حالياً.</p>`;
       list.querySelectorAll("[data-q]").forEach((b) => b.onclick = () => changeQty(b.dataset.q, Number(b.dataset.d)));
       document.getElementById("cameraServiceBox").style.display = hasCameraItems() ? "block" : "none";
@@ -818,10 +886,10 @@
     }
 
     function importPreset(items, presetLabel = "الحزمة") {
+      if (!isAdmin()) return;
       const incomingIds = new Set(items.map((x) => String(x.id)));
       const remaining = state.products.filter((p) => !incomingIds.has(String(p.id)));
       state.products = [...items.map((x) => ({ ...x })), ...remaining];
-
       state.category = "all";
       state.onlyFavorites = false;
       state.search = "";
@@ -829,14 +897,11 @@
       document.getElementById("searchInput").value = "";
       document.getElementById("sortSelect").value = "default";
       setNav("navHomeBtn");
-
       persist();
       renderCatsAndBrands();
       renderProducts();
-
       document.getElementById("infoTitle").textContent = "تم الاستيراد";
-      document.getElementById("infoBody").innerHTML =
-        `تمت إضافة/تحديث عناصر <strong>${presetLabel}</strong> (${items.length} منتجات) في نيت بوينت.`;
+      document.getElementById("infoBody").innerHTML = `تمت إضافة/تحديث عناصر <strong>${presetLabel}</strong> (${items.length} منتجات) في نيت بوينت.`;
       openM("infoModal");
     }
 
@@ -847,7 +912,7 @@
       const area = document.getElementById("customerArea").value.trim() || state.area || "بغداد";
       const payment = document.getElementById("paymentMethod").value;
       const cameraOpt = hasCameraItems() ? document.getElementById("cameraServiceOption").value : "لا ينطبق";
-      const lines = state.cart.map((i, idx) => `${idx + 1}. ${i.name} × ${i.qty} = ${formatIQD(i.price * i.qty)}`);
+      const lines = state.cart.map((i, idx) => `${idx + 1}. ${i.name} × ${i.qty} = ${formatIQD(i.price * i.qty)} (شامل التوصيل)`);
       const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
       state.orders.unshift({ id: Date.now(), date: new Date().toLocaleString("ar-IQ"), area, total, count: state.cart.reduce((s, i) => s + i.qty, 0) });
       persist();
@@ -863,7 +928,7 @@
         "---",
         ...lines,
         "---",
-        `الإجمالي شامل التوصيل: ${formatIQD(total)}`
+        `السعر النهائي شامل التوصيل: ${formatIQD(total)}`
       ].join("\n");
       window.open(`https://wa.me/${toWaPhone(STORE_CONFIG.whatsapp)}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
     }
@@ -871,6 +936,30 @@
     const openM = (id) => document.getElementById(id).classList.add("open");
     const closeM = (id) => document.getElementById(id).classList.remove("open");
     const setNav = (id) => document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.id === id));
+
+    document.getElementById("unlockAdminBtn").onclick = () => {
+      const entered = document.getElementById("adminPinInput").value.trim();
+      const errEl = document.getElementById("adminPinError");
+      if (entered === String(STORE_CONFIG.adminPin)) {
+        errEl.textContent = "";
+        document.getElementById("adminPinInput").value = "";
+        state.accountMode = "admin";
+        persist();
+        applyAccountModeUI();
+        renderProducts();
+      } else {
+        errEl.textContent = "رمز PIN غير صحيح.";
+      }
+    };
+
+    document.getElementById("switchAccountModeBtn").onclick = () => {
+      state.accountMode = "personal";
+      document.getElementById("adminPinInput").value = "";
+      document.getElementById("adminPinError").textContent = "";
+      persist();
+      applyAccountModeUI();
+      renderProducts();
+    };
 
     document.getElementById("addressHeaderBtn").onclick = () => {
       document.getElementById("addrAreaInput").value = state.area || document.getElementById("customerArea").value.trim();
@@ -895,6 +984,7 @@
     };
 
     document.getElementById("openAddProductBtn").onclick = () => {
+      if (!isAdmin()) return;
       document.getElementById("productModalTitle").textContent = "إضافة منتج — نيت بوينت";
       document.getElementById("editProductId").value = "";
       document.getElementById("addProductForm").reset();
@@ -904,15 +994,10 @@
     document.getElementById("importStationeryBtn").onclick = () => importPreset(STATIONERY_ITEMS, "القرطاسية");
     document.getElementById("heroBannerBtn").onclick = () => { state.category = "offers"; renderCatsAndBrands(); renderProducts(); };
     document.getElementById("showAllCatsBtn").onclick = () => {
-      state.category = "all";
-      state.onlyFavorites = false;
-      state.search = "";
-      state.sort = "default";
+      state.category = "all"; state.onlyFavorites = false; state.search = ""; state.sort = "default";
       document.getElementById("searchInput").value = "";
       document.getElementById("sortSelect").value = "default";
-      setNav("navHomeBtn");
-      renderCatsAndBrands();
-      renderProducts();
+      setNav("navHomeBtn"); renderCatsAndBrands(); renderProducts();
       document.getElementById("productsHeading").scrollIntoView({ behavior: "smooth" });
     };
     document.getElementById("resetBrandBtn").onclick = () => document.getElementById("navHomeBtn").click();
@@ -931,7 +1016,7 @@
       setNav("navOrdersBtn");
       document.getElementById("infoTitle").textContent = "طلباتي";
       document.getElementById("infoBody").innerHTML = state.orders.length
-        ? state.orders.map((o) => `<div>• ${o.date} — ${o.area} (${o.count} قطع) — <strong>${formatIQD(o.total)}</strong></div>`).join("")
+        ? state.orders.map((o) => `<div>• ${o.date} — ${o.area} (${o.count} قطع) — <strong>${formatIQD(o.total)} (شامل التوصيل)</strong></div>`).join("")
         : "لا توجد طلبات مسجلة بعد.";
       openM("infoModal");
     };
@@ -942,12 +1027,13 @@
     };
     document.getElementById("navAdminBtn").onclick = () => {
       setNav("navAdminBtn");
-      document.getElementById("infoTitle").textContent = "حسابي / إدارة نيت بوينت";
-      document.getElementById("infoBody").innerHTML = `<div>المنتجات: <strong>${state.products.length}</strong></div><div>واتساب: <strong>${STORE_CONFIG.whatsapp}</strong></div><div>توصيل بغداد مدمج: <strong>${formatIQD(STORE_CONFIG.deliveryFee)}</strong></div>`;
-      openM("infoModal");
+      document.getElementById("adminPinError").textContent = "";
+      applyAccountModeUI();
+      openM("accountModal");
     };
     document.getElementById("alertsBtn").onclick = () => document.getElementById("lowStockBtn").click();
     document.getElementById("lowStockBtn").onclick = () => {
+      if (!isAdmin()) return;
       const low = state.products.filter((p) => Number(p.stock ?? 5) <= 2);
       document.getElementById("infoTitle").textContent = "فاحص النواقص";
       document.getElementById("infoBody").innerHTML = low.length ? low.map((p) => `<div>• ${p.name} (${p.stock})</div>`).join("") : "لا توجد نواقص حالياً.";
@@ -956,6 +1042,7 @@
 
     document.getElementById("addProductForm").onsubmit = (e) => {
       e.preventDefault();
+      if (!isAdmin()) return;
       const editId = document.getElementById("editProductId").value;
       const itemData = {
         name: prodName.value.trim(),
@@ -974,6 +1061,7 @@
     document.querySelectorAll("[data-close]").forEach((b) => b.onclick = () => closeM(b.dataset.close));
     document.querySelectorAll(".backdrop").forEach((b) => b.onclick = (e) => { if (e.target === b) b.classList.remove("open"); });
 
+    applyAccountModeUI();
     renderCatsAndBrands();
     renderProducts();
     renderCartBar();
