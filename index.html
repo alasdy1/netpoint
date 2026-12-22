@@ -150,14 +150,21 @@
       padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
       box-shadow: 0 4px 14px rgba(24, 24, 27, 0.04);
     }
+    .card-top-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
     .prod-top-badge {
       display: inline-flex; align-items: center; gap: 4px; font-size: 0.72rem;
-      font-weight: 800; padding: 3px 9px; border-radius: 999px; margin-bottom: 8px; width: fit-content;
+      font-weight: 800; padding: 3px 9px; border-radius: 999px; width: fit-content;
     }
     .badge-avail { background: var(--success-bg); color: var(--success); }
     .badge-hot { background: var(--warn-bg); color: var(--warn); }
     .badge-sale { background: var(--danger-bg); color: var(--danger); }
     .badge-out { background: #f3f4f6; color: #6b7280; }
+    .fav-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 999px; width: 32px; height: 32px; cursor: pointer; font-size: 0.95rem;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .fav-btn.active { border-color: #fda4af; background: #ffe4e6; color: #e11d48; }
 
     .prod-img-box {
       position: relative; width: 100%; aspect-ratio: 1.15 / 1; border-radius: 14px;
@@ -489,6 +496,7 @@
 
     const CATEGORIES = [
       { key: "الكل", label: "عروض", icon: "🔥" },
+      { key: "المفضلة", label: "المفضلة", icon: "❤️" },
       { key: "عطور", label: "عطور", icon: "🧴" },
       { key: "تجميل وعناية", label: "عناية", icon: "💄" },
       { key: "المكتبة والقرطاسية", label: "المكتبة والقرطاسية", icon: "📚" },
@@ -566,6 +574,17 @@
     const getStockCount = (p) => Math.max(0, Math.floor(Number(p?.stock ?? (p?.in_stock ? 1 : 0)) || 0));
     const isAvailable = (p) => getStockCount(p) > 0 && p?.in_stock !== false;
 
+    function saveFavorites() {
+      localStorage.setItem(SAVED_KEY, JSON.stringify(savedIds));
+    }
+
+    function toggleFavorite(id) {
+      const exists = savedIds.includes(id);
+      savedIds = exists ? savedIds.filter(x => x !== id) : [...savedIds, id];
+      saveFavorites();
+      renderProducts();
+    }
+
     function applyTheme(mode) {
       const isDark = mode === "dark";
       document.body.classList.toggle("dark", isDark);
@@ -626,9 +645,31 @@
       `).join("");
     }
 
-    function setCategory(key) { selectedCategory = key; onlySaved = false; document.getElementById("savedFilterBtn").classList.remove("active"); renderCategories(); renderProducts(); }
-    function toggleSavedFilter() { onlySaved = !onlySaved; document.getElementById("savedFilterBtn").classList.toggle("active", onlySaved); renderProducts(); }
-    function resetFilters() { selectedCategory = "الكل"; onlySaved = false; document.getElementById("searchInput").value = ""; document.getElementById("savedFilterBtn").classList.remove("active"); renderCategories(); renderProducts(); }
+    function setCategory(key) {
+      selectedCategory = key;
+      onlySaved = key === "المفضلة";
+      document.getElementById("savedFilterBtn").classList.toggle("active", onlySaved);
+      renderCategories();
+      renderProducts();
+    }
+
+    function toggleSavedFilter() {
+      onlySaved = !onlySaved;
+      selectedCategory = onlySaved ? "المفضلة" : "الكل";
+      document.getElementById("savedFilterBtn").classList.toggle("active", onlySaved);
+      renderCategories();
+      renderProducts();
+    }
+
+    function resetFilters() {
+      selectedCategory = "الكل";
+      onlySaved = false;
+      document.getElementById("searchInput").value = "";
+      document.getElementById("savedFilterBtn").classList.remove("active");
+      renderCategories();
+      renderProducts();
+    }
+
     function scrollToProducts() { document.getElementById("productsSection").scrollIntoView({ behavior: "smooth" }); }
 
     function setSyncBadge(text, live = false) {
@@ -739,15 +780,21 @@
     function renderProducts() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const list = products.filter(p => {
-        if (onlySaved && !savedIds.includes(p.id)) return false;
-        if (selectedCategory !== "الكل" && p.category !== selectedCategory) return false;
+        if ((onlySaved || selectedCategory === "المفضلة") && !savedIds.includes(p.id)) return false;
+        if (selectedCategory !== "الكل" && selectedCategory !== "المفضلة" && p.category !== selectedCategory) return false;
         const hay = `${p.name} ${p.category} ${p.perfume_specs || ""} ${getCareSpecs(p)} ${getStudySpecs(p)} ${getToolSpecs(p)}`.toLowerCase();
         return hay.includes(q);
       });
 
       document.getElementById("productsCount").textContent = list.length;
       const grid = document.getElementById("productsGrid");
-      if (!list.length) { grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:var(--muted);padding:24px 0;">لا توجد منتجات مطابقة.</p>`; return; }
+      if (!list.length) {
+        const msg = (onlySaved || selectedCategory === "المفضلة")
+          ? "لا توجد منتجات في المفضلة بعد. اضغط ♡ على أي منتج لحفظه."
+          : "لا توجد منتجات مطابقة.";
+        grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:var(--muted);padding:24px 0;">${msg}</p>`;
+        return;
+      }
 
       grid.innerHTML = list.map((p, idx) => {
         const imgs = getProductImages(p);
@@ -756,10 +803,14 @@
         const badgeClass = !avail ? "badge-out" : (idx === 0 ? "badge-hot" : idx === 1 ? "badge-avail" : "badge-sale");
         const badgeText = !avail ? "منتهي" : (idx === 0 ? "🔥 الأكثر مبيعاً" : idx === 1 ? "✓ متوفر" : `متوفر (${stock})`);
         const tag = getSpecBadge(p);
+        const isFav = savedIds.includes(p.id);
         return `
           <div class="prod-card">
             <div>
-              <div class="prod-top-badge ${badgeClass}">${badgeText}</div>
+              <div class="card-top-row">
+                <div class="prod-top-badge ${badgeClass}">${badgeText}</div>
+                <button type="button" class="fav-btn ${isFav ? 'active' : ''}" title="المفضلة" onclick='toggleFavorite(${JSON.stringify(p.id)})'>${isFav ? '❤️' : '♡'}</button>
+              </div>
               <div class="prod-img-box" onclick='openGallery(${JSON.stringify(p.id)})'>
                 ${imgs[0] ? `<img src="${imgs[0]}" alt="${p.name}" loading="lazy">` : `<span style="color:var(--muted);font-size:1.4rem;">📦</span>`}
                 ${imgs.length > 1 ? `<span class="prod-img-count">${imgs.length} صور</span>` : ""}
