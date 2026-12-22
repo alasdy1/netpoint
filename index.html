@@ -17,6 +17,26 @@
       --violet: #c084fc;
       --green: #16a34a;
       --danger: #ef4444;
+      --nav-bg: #ffffff;
+      --card-btn-bg: rgba(255, 255, 255, 0.92);
+      --switch-bg: #f0fdfa;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0b1117;
+      --surface: #141d26;
+      --surface-2: #1d2935;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #263241;
+      --teal: #2dd4bf;
+      --teal-dark: #5eead4;
+      --violet: #a855f7;
+      --green: #22c55e;
+      --danger: #f87171;
+      --nav-bg: #0f1720;
+      --card-btn-bg: rgba(20, 29, 38, 0.92);
+      --switch-bg: #112a2b;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -28,6 +48,7 @@
       color: var(--text);
       padding-bottom: 96px;
       min-height: 100vh;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .app { max-width: 560px; margin: 0 auto; padding: 12px 14px 24px; }
@@ -186,7 +207,7 @@
       height: 84px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--surface);
       display: grid;
       place-items: center;
       text-align: center;
@@ -259,7 +280,7 @@
       height: 30px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.92);
+      background: var(--card-btn-bg);
       color: var(--text);
       cursor: pointer;
       font-size: 14px;
@@ -310,9 +331,9 @@
       right: 0;
       bottom: 0;
       z-index: 40;
-      background: #ffffff;
+      background: var(--nav-bg);
       border-top: 1px solid var(--border);
-      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.05);
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
     }
     .bottom-nav-inner {
       max-width: 560px;
@@ -339,7 +360,7 @@
     .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(17, 24, 39, 0.55);
+      background: rgba(17, 24, 39, 0.62);
       display: none;
       align-items: flex-end;
       z-index: 60;
@@ -356,7 +377,7 @@
       padding: 18px 16px 26px;
     }
     .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .close-btn { border: 0; background: var(--surface); width: 32px; height: 32px; border-radius: 999px; cursor: pointer; font-weight: 800; }
+    .close-btn { border: 0; background: var(--surface); color: var(--text); width: 32px; height: 32px; border-radius: 999px; cursor: pointer; font-weight: 800; }
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
     .field input, .field select {
@@ -383,7 +404,7 @@
       width: 100%;
       border: 1px solid var(--teal);
       border-radius: 14px;
-      background: #f0fdfa;
+      background: var(--switch-bg);
       color: var(--teal-dark);
       padding: 11px;
       font-size: 13px;
@@ -407,13 +428,14 @@
     }
     .cart-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px; }
     .qty-box { display: flex; align-items: center; gap: 6px; }
-    .qty-box button { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-weight: 800; }
+    .qty-box button { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-weight: 800; }
   </style>
 </head>
 <body>
   <div class="app">
     <header class="top-header">
       <div class="header-icons">
+        <button class="icon-btn" id="themeToggleBtn" title="تبديل الثيم الليلي والنهاري">🌙</button>
         <button class="icon-btn" id="alertsBtn" title="الإشعارات">🔔</button>
         <button class="icon-btn violet" id="waHeaderBtn" title="واتساب نيت بوينت">💬</button>
       </div>
@@ -573,8 +595,12 @@
 
       <div class="pin-box" id="adminPinBox">
         <div class="field" style="margin-bottom:8px;">
+          <label for="adminEmailInput">البريد الإلكتروني للأدمن</label>
+          <input type="email" id="adminEmailInput" placeholder="admin@netpoint.iq" autocomplete="username" />
+        </div>
+        <div class="field" style="margin-bottom:8px;">
           <label for="adminPinInput">رمز PIN للدخول إلى حساب الأدمن</label>
-          <input type="password" id="adminPinInput" inputmode="numeric" maxlength="12" placeholder="أدخل رمز الأدمن" />
+          <input type="password" id="adminPinInput" inputmode="numeric" maxlength="12" placeholder="أدخل رمز الأدمن" autocomplete="current-password" />
         </div>
         <button type="button" class="submit-btn" id="unlockAdminBtn">فتح حساب الأدمن</button>
         <div class="pin-error" id="adminPinError"></div>
@@ -597,20 +623,22 @@
       englishName: "NET POINT",
       whatsapp: "07748006111",
       deliveryFee: 5000,
+      adminEmail: "",
       adminPin: "2026",
       supabaseUrl: "",
       supabaseAnonKey: "",
       supabaseTable: "products"
     };
 
-    const CCTV_SVG = `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12.5 16.5 6l3 6.5-14.5 6.5z"/><path d="M11 15.2 13 20H8l1.2-4.2"/><circle cx="17.5" cy="10.2" r="1.3" fill="#15803d"/></svg>`;
+    const getCctvSvg = (stroke = "#15803d") =>
+      `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12.5 16.5 6l3 6.5-14.5 6.5z"/><path d="M11 15.2 13 20H8l1.2-4.2"/><circle cx="17.5" cy="10.2" r="1.3" fill="${stroke}"/></svg>`;
 
     const CATEGORIES = [
       { id: "offers", label: "عروض", bg: "#fef3c7", fg: "#b45309", icon: "🔥" },
       { id: "عناية", label: "عناية", bg: "#ccfbf1", fg: "#0f766e", icon: "✨" },
       { id: "عطور", label: "عطور", bg: "#ede9fe", fg: "#6d28d9", icon: "🧴" },
       { id: "إلكترونيات", label: "إلكترونيات", bg: "#dbeafe", fg: "#1d4ed8", icon: "⚡" },
-      { id: "كاميرات", label: "كاميرات", bg: "#dcfce7", fg: "#15803d", svg: CCTV_SVG },
+      { id: "كاميرات", label: "كاميرات", bg: "#dcfce7", fg: "#15803d", isCctv: true },
       { id: "DVR", label: "DVR", bg: "#f3f4f6", fg: "#111827", icon: "⏺️" },
       { id: "شبكات", label: "شبكات", bg: "#cffafe", fg: "#0e7490", icon: "📶" },
       { id: "أدوات", label: "أدوات", bg: "#ffedd5", fg: "#c2410c", icon: "🔧" },
@@ -636,8 +664,12 @@
       favorites: "netpoint_favorites_v1",
       orders: "netpoint_orders_v1",
       area: "netpoint_area_v1",
-      accountMode: "netpoint_account_mode_v1"
+      accountMode: "netpoint_account_mode_v1",
+      adminEmail: "netpoint_admin_email_v1",
+      theme: "netpoint_theme_v1"
     };
+
+    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
 
     const state = {
       products: JSON.parse(localStorage.getItem(STORAGE_KEYS.products) || "[]"),
@@ -646,6 +678,8 @@
       orders: JSON.parse(localStorage.getItem(STORAGE_KEYS.orders) || "[]"),
       area: localStorage.getItem(STORAGE_KEYS.area) || "",
       accountMode: localStorage.getItem(STORAGE_KEYS.accountMode) || "personal",
+      adminEmail: localStorage.getItem(STORAGE_KEYS.adminEmail) || "",
+      theme: localStorage.getItem(STORAGE_KEYS.theme) || (prefersDark ? "dark" : "light"),
       category: "all",
       search: "",
       sort: "default",
@@ -665,6 +699,13 @@
     };
     const isAdmin = () => state.accountMode === "admin";
 
+    function applyTheme() {
+      const dark = state.theme === "dark";
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      document.getElementById("themeToggleBtn").textContent = dark ? "☀️" : "🌙";
+      document.getElementById("themeToggleBtn").title = dark ? "التبديل إلى الثيم النهاري" : "التبديل إلى الثيم الليلي";
+    }
+
     function persist() {
       localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(state.products));
       localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(state.cart));
@@ -672,6 +713,8 @@
       localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(state.orders));
       localStorage.setItem(STORAGE_KEYS.area, state.area);
       localStorage.setItem(STORAGE_KEYS.accountMode, state.accountMode);
+      localStorage.setItem(STORAGE_KEYS.adminEmail, state.adminEmail);
+      localStorage.setItem(STORAGE_KEYS.theme, state.theme);
       document.getElementById("dbStatusText").textContent =
         STORE_CONFIG.supabaseUrl ? `Supabase (${state.products.length})` : `محلي (${state.products.length})`;
     }
@@ -682,6 +725,8 @@
       document.getElementById("navAccountLabel").textContent = admin ? "الأدمن" : "شخصي";
       document.getElementById("accountBody").innerHTML = `
         <div>الوضع الحالي: <strong id="accountModeBadge">${admin ? "حساب الأدمن (مفتوح)" : "حساب شخصي (مقفل)"}</strong></div>
+        ${admin && state.adminEmail ? `<div>البريد الإلكتروني: <strong>${state.adminEmail}</strong></div>` : ""}
+        <div>المظهر: <strong>${state.theme === "dark" ? "ليلي" : "نهاري"}</strong></div>
         <div>المنتجات: <strong>${state.products.length}</strong></div>
         <div>واتساب: <strong>${STORE_CONFIG.whatsapp}</strong></div>
         <div>التسعير: <strong>السعر النهائي شامل التوصيل</strong></div>
@@ -689,6 +734,9 @@
       document.getElementById("adminPinBox").style.display = admin ? "none" : "block";
       document.getElementById("switchAccountModeBtn").style.display = admin ? "block" : "none";
       document.getElementById("switchAccountModeBtn").textContent = "التبديل إلى حساب شخصي";
+      if (!admin && state.adminEmail) {
+        document.getElementById("adminEmailInput").value = state.adminEmail;
+      }
     }
 
     function updateLocationUI() {
@@ -729,9 +777,10 @@
     }
 
     function renderCatsAndBrands() {
+      const cctvStroke = state.theme === "dark" ? "#166534" : "#15803d";
       document.getElementById("catsScroll").innerHTML = CATEGORIES.map((c) => `
         <button class="cat-item ${state.category === c.id ? "active" : ""}" data-cat="${c.id}">
-          <div class="cat-ring" style="background:${c.bg}; color:${c.fg}; font-size:26px;">${c.svg || c.icon}</div>
+          <div class="cat-ring" style="background:${c.bg}; color:${c.fg}; font-size:26px;">${c.isCctv ? getCctvSvg(cctvStroke) : c.icon}</div>
           <span class="cat-name">${c.label}</span>
         </button>
       `).join("");
@@ -786,13 +835,14 @@
         return;
       }
       const admin = isAdmin();
+      const cctvStroke = state.theme === "dark" ? "#5eead4" : "#15803d";
       grid.innerHTML = list.map((p) => {
         const fav = state.favorites.includes(String(p.id));
         const unitPrice = getAllInPrice(p.price);
         return `
           <article class="prod-card">
             <div class="prod-img-wrap">
-              ${p.image ? `<img src="${p.image}" alt="${p.name}" />` : `<span style="font-size:34px;">${p.category === "كاميرات" ? CCTV_SVG : "📦"}</span>`}
+              ${p.image ? `<img src="${p.image}" alt="${p.name}" />` : `<span style="font-size:34px;">${p.category === "كاميرات" ? getCctvSvg(cctvStroke) : "📦"}</span>`}
               <button class="heart-btn ${fav ? "active" : ""}" data-fav="${p.id}">${fav ? "♥" : "♡"}</button>
               <button class="plus-btn" data-add="${p.id}" title="إضافة للسلة">+</button>
             </div>
@@ -937,19 +987,38 @@
     const closeM = (id) => document.getElementById(id).classList.remove("open");
     const setNav = (id) => document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.id === id));
 
+    document.getElementById("themeToggleBtn").onclick = () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      persist();
+      applyTheme();
+      applyAccountModeUI();
+      renderCatsAndBrands();
+      renderProducts();
+    };
+
     document.getElementById("unlockAdminBtn").onclick = () => {
+      const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
       const entered = document.getElementById("adminPinInput").value.trim();
       const errEl = document.getElementById("adminPinError");
-      if (entered === String(STORE_CONFIG.adminPin)) {
-        errEl.textContent = "";
-        document.getElementById("adminPinInput").value = "";
-        state.accountMode = "admin";
-        persist();
-        applyAccountModeUI();
-        renderProducts();
-      } else {
-        errEl.textContent = "رمز PIN غير صحيح.";
+      const expectedEmail = String(STORE_CONFIG.adminEmail || "").trim().toLowerCase();
+      const emailOk = expectedEmail ? email === expectedEmail : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+      if (!emailOk) {
+        errEl.textContent = "أدخل البريد الإلكتروني للأدمن بشكل صحيح.";
+        return;
       }
+      if (entered !== String(STORE_CONFIG.adminPin)) {
+        errEl.textContent = "رمز PIN غير صحيح.";
+        return;
+      }
+
+      errEl.textContent = "";
+      document.getElementById("adminPinInput").value = "";
+      state.adminEmail = email;
+      state.accountMode = "admin";
+      persist();
+      applyAccountModeUI();
+      renderProducts();
     };
 
     document.getElementById("switchAccountModeBtn").onclick = () => {
@@ -1061,6 +1130,7 @@
     document.querySelectorAll("[data-close]").forEach((b) => b.onclick = () => closeM(b.dataset.close));
     document.querySelectorAll(".backdrop").forEach((b) => b.onclick = (e) => { if (e.target === b) b.classList.remove("open"); });
 
+    applyTheme();
     applyAccountModeUI();
     renderCatsAndBrands();
     renderProducts();
