@@ -220,6 +220,9 @@
         <div class="field"><label>السعر (د.ع)</label><input type="number" id="prodPrice" required min="500" step="250" /></div>
         <div class="field"><label>الكمية</label><input type="number" id="prodStock" value="5" min="0" /></div>
         <div class="field"><label>رابط الصورة (اختياري)</label><input type="url" id="prodImage" /></div>
+        <div class="field">
+          <label><input type="checkbox" id="prodIsOffer" style="width:auto;" /> عرض خاص</label>
+        </div>
         <button type="submit" class="primary-submit">حفظ المنتج</button>
       </form>
     </div>
@@ -229,7 +232,38 @@
     <div class="sheet">
       <div class="sheet-head"><h3>سلة نيت بوينت</h3><button class="close-btn" data-close="cartModal">✕</button></div>
       <div id="cartList"></div>
-      <div class="field" style="margin-top:12px;"><label>المنطقة في بغداد</label><input type="text" id="customerArea" placeholder="مثال: مدينة الصدر" /></div>
+
+      <div class="field" style="margin-top:12px;">
+        <label>الاسم الكامل</label>
+        <input type="text" id="customerName" placeholder="مثال: منتظر علي" />
+      </div>
+      <div class="field">
+        <label>رقم الهاتف</label>
+        <input type="tel" id="customerPhone" placeholder="077xxxxxxxx" />
+      </div>
+      <div class="field">
+        <label>المنطقة في بغداد</label>
+        <input type="text" id="customerArea" placeholder="مثال: مدينة الصدر" />
+      </div>
+
+      <div class="field">
+        <label>طريقة الدفع (3 خيارات)</label>
+        <select id="paymentMethod">
+          <option value="الدفع عند الاستلام">1. الدفع عند الاستلام</option>
+          <option value="زين كاش (ZainCash)">2. زين كاش (ZainCash)</option>
+          <option value="تحويل مصرفي / ماستر كارد">3. تحويل مصرفي / ماستر كارد</option>
+        </select>
+      </div>
+
+      <div class="field" id="cameraServiceBox" style="display:none;">
+        <label>خيار الكاميرات (تنصيب / صيانة اختيارية)</label>
+        <select id="cameraServiceOption">
+          <option value="بدون تركيب (استلام/توصيل فقط)">بدون تركيب</option>
+          <option value="تنصيب وتركيب اختياري داخل بغداد">تنصيب وتركيب اختياري</option>
+          <option value="صيانة وفحص اختياري">صيانة وفحص اختياري</option>
+        </select>
+      </div>
+
       <div style="font-size:13px; line-height:1.8; margin-bottom:10px;">
         <div>المجموع الفرعي: <strong id="subtotalLabel">0 د.ع</strong></div>
         <div>توصيل بغداد: <strong id="deliveryLabel">0 د.ع</strong></div>
@@ -273,7 +307,7 @@
     const BUNDLE_24_ITEMS = [
       { id: "b24-net-1", name: "راوتر منزلي مزدوج النطاق", category: "شبكات", price: 45000, stock: 6, image: "" },
       { id: "b24-cam-1", name: "كاميرا مراقبة داخلية HD", category: "كاميرات", price: 35000, stock: 8, image: "" },
-      { id: "b24-care-1", name: "غسول عناية يومي", category: "عناية", price: 12000, stock: 10, oldPrice: 15000, image: "" }
+      { id: "b24-care-1", name: "غسول عناية يومي", category: "عناية", price: 12000, stock: 10, oldPrice: 15000, isOffer: true, image: "" }
     ];
 
     const STATIONERY_ITEMS = [
@@ -367,12 +401,20 @@
       grid.querySelectorAll("[data-add]").forEach((b) => b.addEventListener("click", () => addToCart(b.dataset.add)));
     }
 
+    function hasCameraItems() {
+      return state.cart.some((item) => {
+        const prod = state.products.find((p) => String(p.id) === String(item.id));
+        const cat = prod?.category || item.category || "";
+        return cat === "كاميرات" || cat === "DVR";
+      });
+    }
+
     function addToCart(id) {
       const prod = state.products.find((p) => String(p.id) === String(id));
       if (!prod) return;
       const item = state.cart.find((x) => String(x.id) === String(id));
       if (item) item.qty += 1;
-      else state.cart.push({ id: prod.id, name: prod.name, price: Number(prod.price || 0), qty: 1 });
+      else state.cart.push({ id: prod.id, name: prod.name, category: prod.category, price: Number(prod.price || 0), qty: 1 });
       persist(); renderCartBar(); renderCartModal();
     }
 
@@ -393,8 +435,13 @@
 
     function renderCartModal() {
       const list = document.getElementById("cartList");
-      list.innerHTML = state.cart.length ? state.cart.map((i) => `<div class="cart-row"><div><strong>${i.name}</strong><div style="font-size:11px;color:var(--muted);">${formatIQD(i.price)}</div></div><div class="qty-box"><button data-q="${i.id}" data-d="-1">−</button><span>${i.qty}</span><button data-q="${i.id}" data-d="1">+</button></div></div>`).join("") : `<p style="color:var(--muted);font-size:13px;">السلة فارغة حالياً.</p>`;
+      list.innerHTML = state.cart.length
+        ? state.cart.map((i) => `<div class="cart-row"><div><strong>${i.name}</strong><div style="font-size:11px;color:var(--muted);">${formatIQD(i.price)}</div></div><div class="qty-box"><button data-q="${i.id}" data-d="-1">−</button><span>${i.qty}</span><button data-q="${i.id}" data-d="1">+</button></div></div>`).join("")
+        : `<p style="color:var(--muted);font-size:13px;">السلة فارغة حالياً.</p>`;
       list.querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => changeQty(b.dataset.q, Number(b.dataset.d))));
+
+      document.getElementById("cameraServiceBox").style.display = hasCameraItems() ? "block" : "none";
+
       const sub = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
       const del = state.cart.length ? STORE_CONFIG.deliveryFee : 0;
       document.getElementById("subtotalLabel").textContent = formatIQD(sub);
@@ -410,10 +457,27 @@
 
     function sendWa() {
       if (!state.cart.length) return alert("أضف منتجاً واحداً على الأقل.");
+      const name = document.getElementById("customerName").value.trim() || "غير محدد";
+      const phone = document.getElementById("customerPhone").value.trim() || "غير محدد";
       const area = document.getElementById("customerArea").value.trim() || "بغداد";
+      const payment = document.getElementById("paymentMethod").value;
+      const cameraOpt = hasCameraItems() ? document.getElementById("cameraServiceOption").value : "لا ينطبق";
       const lines = state.cart.map((i, idx) => `${idx + 1}. ${i.name} × ${i.qty} = ${formatIQD(i.price * i.qty)}`);
       const sub = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
-      const msg = [`طلب جديد من ${STORE_CONFIG.name} (${STORE_CONFIG.englishName})`, `المنطقة: ${area}`, "---", ...lines, "---", `المجموع الفرعي: ${formatIQD(sub)}`, `توصيل بغداد: ${formatIQD(STORE_CONFIG.deliveryFee)}`, `الإجمالي: ${formatIQD(sub + STORE_CONFIG.deliveryFee)}`].join("\n");
+      const msg = [
+        `طلب جديد من ${STORE_CONFIG.name} (${STORE_CONFIG.englishName})`,
+        `الاسم: ${name}`,
+        `الهاتف: ${phone}`,
+        `المنطقة: ${area}`,
+        `طريقة الدفع: ${payment}`,
+        ...(hasCameraItems() ? [`خيار الكاميرات: ${cameraOpt}`] : []),
+        "---",
+        ...lines,
+        "---",
+        `المجموع الفرعي: ${formatIQD(sub)}`,
+        `توصيل بغداد: ${formatIQD(STORE_CONFIG.deliveryFee)}`,
+        `الإجمالي: ${formatIQD(sub + STORE_CONFIG.deliveryFee)}`
+      ].join("\n");
       window.open(`https://wa.me/${toWaPhone(STORE_CONFIG.whatsapp)}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
     }
 
@@ -449,7 +513,15 @@
     };
     document.getElementById("addProductForm").onsubmit = (e) => {
       e.preventDefault();
-      state.products.unshift({ id: Date.now(), name: prodName.value.trim(), category: prodCategory.value, price: Number(prodPrice.value || 0), stock: Number(prodStock.value || 0), image: prodImage.value.trim() });
+      state.products.unshift({
+        id: Date.now(),
+        name: prodName.value.trim(),
+        category: prodCategory.value,
+        price: Number(prodPrice.value || 0),
+        stock: Number(prodStock.value || 0),
+        image: prodImage.value.trim(),
+        isOffer: document.getElementById("prodIsOffer").checked
+      });
       persist(); renderProducts(); e.target.reset(); closeM("addProductModal");
     };
     document.getElementById("searchInput").oninput = (e) => { state.search = e.target.value; renderProducts(); };
