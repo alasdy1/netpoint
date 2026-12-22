@@ -28,8 +28,25 @@
       --wa-dark: #15803d;
     }
 
+    body.dark {
+      --bg: #0f0d1a;
+      --surface: #1a162b;
+      --primary: #8b5cf6;
+      --primary-dark: #c4b5fd;
+      --primary-soft: #2a2146;
+      --text: #f4f4f8;
+      --muted: #a1a1b5;
+      --border: #2e2747;
+      --success: #4ade80;
+      --success-bg: #143322;
+      --danger: #f87171;
+      --danger-bg: #381b20;
+      --warn: #fb923c;
+      --warn-bg: #3b2314;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 104px; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 104px; transition: background 0.2s, color 0.2s; }
 
     .app-shell { max-width: 980px; margin: 0 auto; padding: 14px 14px 28px; }
 
@@ -38,6 +55,7 @@
       margin-bottom: 12px; position: sticky; top: 0; z-index: 90;
       background: rgba(246, 245, 251, 0.92); backdrop-filter: blur(10px); padding: 8px 4px;
     }
+    body.dark .top-bar { background: rgba(15, 13, 26, 0.92); }
     .top-group { display: flex; align-items: center; gap: 8px; }
     .icon-btn {
       width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
@@ -103,7 +121,7 @@
     .promo-copy h2 { font-size: clamp(1.25rem, 3.8vw, 1.85rem); font-weight: 800; line-height: 1.25; margin-bottom: 6px; }
     .promo-copy p { font-size: 0.88rem; opacity: 0.94; margin-bottom: 12px; }
     .promo-cta {
-      background: #fff; color: var(--primary-dark); border: none;
+      background: #fff; color: #4c1d95; border: none;
       padding: 8px 18px; border-radius: 999px; font-weight: 800; font-size: 0.86rem; cursor: pointer;
     }
     .promo-visual { display: flex; gap: 8px; flex-shrink: 0; }
@@ -146,6 +164,7 @@
       background: #f8f7fc; overflow: hidden; display: flex; align-items: center;
       justify-content: center; margin-bottom: 10px; cursor: pointer;
     }
+    body.dark .prod-img-box { background: #141122; }
     .prod-img-box img { width: 100%; height: 100%; object-fit: cover; }
     .prod-img-count {
       position: absolute; bottom: 6px; left: 6px; background: rgba(24, 24, 27, 0.78);
@@ -158,6 +177,7 @@
       font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-bottom: 10px;
       max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+    body.dark .prod-tag { background: #25203b; color: #d4d0e8; }
     .prod-btn {
       width: 100%; border: none; border-radius: 12px; padding: 9px 10px;
       background: var(--primary); color: #fff; font-weight: 800; font-size: 0.84rem; cursor: pointer;
@@ -165,7 +185,7 @@
     .prod-btn:disabled { background: #d1d5db; color: #4b5563; cursor: not-allowed; }
     .admin-card-actions { display: flex; gap: 6px; margin-top: 6px; }
     .admin-card-actions button {
-      flex: 1; border: 1px solid var(--border); background: #fafafa;
+      flex: 1; border: 1px solid var(--border); background: var(--surface); color: var(--text);
       border-radius: 10px; padding: 5px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
     }
 
@@ -175,7 +195,7 @@
       display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 10px;
     }
     .dock-cart {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      background: linear-gradient(135deg, #4c1d95, #6d28d9);
       color: #fff; border: none; border-radius: 20px; padding: 11px 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       cursor: pointer; box-shadow: 0 12px 26px rgba(76, 29, 149, 0.3); text-align: right;
@@ -202,13 +222,13 @@
     }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .modal-head h3 { font-size: 1.05rem; font-weight: 800; color: var(--primary-dark); }
-    .close-x { width: 32px; height: 32px; border-radius: 10px; border: none; background: var(--bg); font-size: 1.2rem; cursor: pointer; }
+    .close-x { width: 32px; height: 32px; border-radius: 10px; border: none; background: var(--bg); color: var(--text); font-size: 1.2rem; cursor: pointer; }
 
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
     .form-group input, .form-group select {
       width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
-      background: #fafafa; font-size: 0.9rem; color: var(--text);
+      background: var(--bg); font-size: 0.9rem; color: var(--text);
     }
     .form-hint { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
     .form-error { display: none; color: var(--danger); font-size: 0.84rem; font-weight: 700; margin-bottom: 10px; }
@@ -217,13 +237,14 @@
       background: var(--primary); color: #fff; font-weight: 800; font-size: 0.92rem; cursor: pointer;
     }
     .btn-secondary {
-      border: 1px solid var(--border); background: #fff; color: var(--text);
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
       border-radius: 12px; padding: 8px 12px; font-weight: 700; font-size: 0.84rem; cursor: pointer;
     }
-    .installer-box { background: var(--primary-soft); border: 1px solid #ddd6fe; border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; }
+    .installer-box { background: var(--primary-soft); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; }
     .cart-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
-    .qty-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-weight: 800; cursor: pointer; }
+    .qty-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 800; cursor: pointer; }
     .summary-box { background: #f8f7fc; border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin: 12px 0; }
+    body.dark .summary-box { background: #141122; }
     .summary-line { display: flex; justify-content: space-between; font-size: 0.88rem; color: var(--muted); margin-bottom: 6px; }
     .summary-total { display: flex; justify-content: space-between; font-size: 1rem; font-weight: 800; color: var(--primary-dark); border-top: 1px solid var(--border); padding-top: 8px; }
 
@@ -233,6 +254,7 @@
     .preview-del { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; border: none; background: var(--danger); color: #fff; font-weight: 800; cursor: pointer; }
 
     .gallery-stage { position: relative; height: 250px; border-radius: 14px; background: #f8f7fc; overflow: hidden; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+    body.dark .gallery-stage { background: #141122; }
     .gallery-stage img { width: 100%; height: 100%; object-fit: contain; }
     .gallery-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; border: none; background: rgba(24,24,27,0.72); color: #fff; font-size: 1.2rem; cursor: pointer; }
     .gallery-nav.prev { right: 10px; }
@@ -248,6 +270,7 @@
       <div class="top-group">
         <button class="icon-btn" title="بحث" onclick="document.getElementById('searchInput').focus()">🔍</button>
         <button class="icon-btn" id="savedFilterBtn" title="المحفوظات" onclick="toggleSavedFilter()">🔖</button>
+        <button class="icon-btn" id="themeToggleBtn" title="تبديل الثيم" onclick="toggleTheme()">🌙</button>
       </div>
 
       <div class="brand-center" onclick="resetFilters()">
@@ -452,6 +475,7 @@
     const INSTALLER_CATEGORIES = ["كاميرات المراقبة", "أجهزة DVR"];
     const EXTRA_SPECS_KEY = "cosmo_extra_specs_v1";
     const SAVED_KEY = "cosmo_saved_v1";
+    const THEME_KEY = "cosmo_theme_v1";
 
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       auth: { persistSession: true, autoRefreshToken: true }
@@ -519,6 +543,26 @@
     const formatPrice = (n) => Number(n || 0).toLocaleString("en-US") + " د.ع";
     const getStockCount = (p) => Math.max(0, Math.floor(Number(p?.stock ?? (p?.in_stock ? 1 : 0)) || 0));
     const isAvailable = (p) => getStockCount(p) > 0 && p?.in_stock !== false;
+
+    function applyTheme(mode) {
+      const isDark = mode === "dark";
+      document.body.classList.toggle("dark", isDark);
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) btn.textContent = isDark ? "☀️" : "🌙";
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === "dark" || saved === "light") { applyTheme(saved); return; }
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      applyTheme(prefersDark ? "dark" : "light");
+    }
+
+    function toggleTheme() {
+      const next = document.body.classList.contains("dark") ? "light" : "dark";
+      localStorage.setItem(THEME_KEY, next);
+      applyTheme(next);
+    }
 
     function getProductImages(p) {
       if (Array.isArray(p?.images)) return p.images.filter(Boolean);
@@ -635,19 +679,10 @@
       if (error) return alert("تعذر الإضافة: " + error.message);
 
       const careSpecs = {
-        1001: "ترطيب يومي للشفاه",
-        1002: "عناية سريعة للوجه",
-        1003: "ترطيب اليدين",
-        1004: "تنظيف لطيف",
-        1005: "تقشير وعناية",
-        1006: "ترطيب عميق",
-        1007: "حماية يومية",
-        1008: "تصفيف سهل"
+        1001: "ترطيب يومي للشفاه", 1002: "عناية سريعة للوجه", 1003: "ترطيب اليدين", 1004: "تنظيف لطيف",
+        1005: "تقشير وعناية", 1006: "ترطيب عميق", 1007: "حماية يومية", 1008: "تصفيف سهل"
       };
-      const toolSpecs = {
-        1021: "دقة للأعمال الخفيفة",
-        1022: "عزل آمن للتوصيلات"
-      };
+      const toolSpecs = { 1021: "دقة للأعمال الخفيفة", 1022: "عزل آمن للتوصيلات" };
 
       Object.entries(careSpecs).forEach(([id, care_specs]) => {
         localExtraSpecs[id] = { ...(localExtraSpecs[id] || {}), care_specs };
@@ -965,7 +1000,7 @@
     }
 
     supabaseClient.auth.onAuthStateChange((_ev, s) => { currentSession = s; isAdmin = Boolean(s?.user?.id === ADMIN_USER_ID); applyAdminUI(); });
-    renderCategories(); saveCart(); syncAuthState(); loadProducts();
+    initTheme(); renderCategories(); saveCart(); syncAuthState(); loadProducts();
   </script>
 </body>
 </html>
