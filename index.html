@@ -31,57 +31,35 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 104px; }
 
-    .app-shell {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 14px 14px 28px;
-    }
+    .app-shell { max-width: 980px; margin: 0 auto; padding: 14px 14px 28px; }
 
     .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 90;
-      background: rgba(246, 245, 251, 0.92);
-      backdrop-filter: blur(10px);
-      padding: 8px 4px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px; position: sticky; top: 0; z-index: 90;
+      background: rgba(246, 245, 251, 0.92); backdrop-filter: blur(10px); padding: 8px 4px;
     }
     .top-group { display: flex; align-items: center; gap: 8px; }
     .icon-btn {
-      width: 38px; height: 38px; border-radius: 50%;
-      border: 1px solid var(--border); background: var(--surface);
-      color: var(--text); display: inline-flex; align-items: center; justify-content: center;
-      cursor: pointer; font-size: 1rem; font-weight: 700;
+      width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); display: inline-flex;
+      align-items: center; justify-content: center; cursor: pointer; font-size: 1rem; font-weight: 700;
     }
     .icon-btn.active { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
-    .brand-center {
-      display: flex; flex-direction: column; align-items: center; line-height: 1.05; cursor: pointer;
-    }
+    .brand-center { display: flex; flex-direction: column; align-items: center; line-height: 1.05; cursor: pointer; }
     .brand-spark { color: var(--primary); font-size: 1.15rem; }
     .brand-title { font-size: 1.05rem; font-weight: 800; color: var(--text); }
     .brand-sub { font-size: 0.62rem; letter-spacing: 1.4px; color: var(--muted); font-weight: 700; }
     .avatar-pill {
-      height: 36px; padding: 0 11px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--surface);
-      color: var(--primary-dark); font-size: 0.78rem; font-weight: 800; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px;
+      height: 36px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--primary-dark); font-size: 0.78rem; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     }
     .avatar-pill.admin-on { background: var(--success-bg); color: var(--success); border-color: #86efac; }
 
     .search-pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 10px 16px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-      box-shadow: 0 2px 8px rgba(24, 24, 27, 0.03);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+      padding: 10px 16px; display: flex; align-items: center; gap: 10px;
+      margin-bottom: 10px; box-shadow: 0 2px 8px rgba(24, 24, 27, 0.03);
     }
     .search-pill input {
       width: 100%; border: none; outline: none; background: transparent;
@@ -89,76 +67,38 @@
     }
 
     .info-strip {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 8px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 14px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+      padding: 8px 14px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: center; gap: 10px; font-size: 0.82rem; font-weight: 700;
+      color: var(--text); margin-bottom: 14px;
     }
     .info-strip .dot { color: var(--muted); }
 
-    .admin-toolbar {
-      display: none;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      margin-bottom: 12px;
-    }
+    .admin-toolbar { display: none; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 12px; }
     .admin-toolbar.show { display: flex; }
     .toolbar-btn {
       border: 1px solid var(--border); background: var(--surface); color: var(--text);
       padding: 7px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
     }
     .toolbar-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .toolbar-btn.danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
 
-    .cat-rail {
-      display: flex;
-      gap: 12px;
-      overflow-x: auto;
-      padding: 4px 2px 12px;
-      scrollbar-width: none;
-    }
+    .cat-rail { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 12px; scrollbar-width: none; }
     .cat-rail::-webkit-scrollbar { display: none; }
-    .cat-item {
-      flex: 0 0 auto;
-      display: flex; flex-direction: column; align-items: center; gap: 6px;
-      cursor: pointer; background: none; border: none;
-    }
+    .cat-item { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; background: none; border: none; }
     .cat-circle {
-      width: 56px; height: 56px; border-radius: 50%;
-      background: var(--surface); border: 1.5px solid var(--border);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.35rem; transition: 0.18s;
-      box-shadow: 0 4px 12px rgba(76, 29, 149, 0.05);
+      width: 56px; height: 56px; border-radius: 50%; background: var(--surface);
+      border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center;
+      font-size: 1.35rem; transition: 0.18s; box-shadow: 0 4px 12px rgba(76, 29, 149, 0.05);
     }
-    .cat-item.active .cat-circle {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-      transform: translateY(-2px);
-    }
+    .cat-item.active .cat-circle { border-color: var(--primary); background: var(--primary-soft); transform: translateY(-2px); }
     .cat-label { font-size: 0.78rem; font-weight: 700; color: var(--text); white-space: nowrap; }
     .cat-item.active .cat-label { color: var(--primary-dark); }
 
     .promo-banner {
       background: linear-gradient(125deg, #5b21b6 0%, #7c3aed 55%, #a855f7 100%);
-      border-radius: 22px;
-      padding: 20px 22px;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 10px;
-      box-shadow: 0 12px 26px rgba(91, 33, 182, 0.2);
+      border-radius: 22px; padding: 20px 22px; color: #fff; display: flex;
+      align-items: center; justify-content: space-between; gap: 16px;
+      margin-bottom: 10px; box-shadow: 0 12px 26px rgba(91, 33, 182, 0.2);
     }
     .promo-copy h2 { font-size: clamp(1.25rem, 3.8vw, 1.85rem); font-weight: 800; line-height: 1.25; margin-bottom: 6px; }
     .promo-copy p { font-size: 0.88rem; opacity: 0.94; margin-bottom: 12px; }
@@ -166,13 +106,10 @@
       background: #fff; color: var(--primary-dark); border: none;
       padding: 8px 18px; border-radius: 999px; font-weight: 800; font-size: 0.86rem; cursor: pointer;
     }
-    .promo-visual {
-      display: flex; gap: 8px; flex-shrink: 0;
-    }
+    .promo-visual { display: flex; gap: 8px; flex-shrink: 0; }
     .promo-chip {
-      width: 56px; height: 74px; border-radius: 16px;
-      background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(6px);
-      display: flex; align-items: center; justify-content: center; font-size: 1.65rem;
+      width: 56px; height: 74px; border-radius: 16px; background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; font-size: 1.65rem;
     }
     @media (max-width: 600px) { .promo-visual { display: none; } }
 
@@ -183,37 +120,21 @@
     }
     .sync-badge.live { background: var(--success-bg); color: var(--success); }
 
-    .section-head {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 12px; padding: 0 2px;
-    }
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding: 0 2px; }
     .section-head h3 { font-size: 1.05rem; font-weight: 800; }
-    .link-btn {
-      background: none; border: none; color: var(--muted); font-size: 0.86rem;
-      font-weight: 700; cursor: pointer;
-    }
+    .link-btn { background: none; border: none; color: var(--muted); font-size: 0.86rem; font-weight: 700; cursor: pointer; }
 
-    .products-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
+    .products-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     @media (min-width: 760px) { .products-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; } }
 
     .prod-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
       box-shadow: 0 4px 14px rgba(24, 24, 27, 0.04);
     }
     .prod-top-badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;
-      margin-bottom: 8px; width: fit-content;
+      display: inline-flex; align-items: center; gap: 4px; font-size: 0.72rem;
+      font-weight: 800; padding: 3px 9px; border-radius: 999px; margin-bottom: 8px; width: fit-content;
     }
     .badge-avail { background: var(--success-bg); color: var(--success); }
     .badge-hot { background: var(--warn-bg); color: var(--warn); }
@@ -221,23 +142,21 @@
     .badge-out { background: #f3f4f6; color: #6b7280; }
 
     .prod-img-box {
-      position: relative; width: 100%; aspect-ratio: 1.15 / 1;
-      border-radius: 14px; background: #f8f7fc; overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
-      margin-bottom: 10px; cursor: pointer;
+      position: relative; width: 100%; aspect-ratio: 1.15 / 1; border-radius: 14px;
+      background: #f8f7fc; overflow: hidden; display: flex; align-items: center;
+      justify-content: center; margin-bottom: 10px; cursor: pointer;
     }
     .prod-img-box img { width: 100%; height: 100%; object-fit: cover; }
     .prod-img-count {
-      position: absolute; bottom: 6px; left: 6px;
-      background: rgba(24, 24, 27, 0.78); color: #fff;
-      font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      position: absolute; bottom: 6px; left: 6px; background: rgba(24, 24, 27, 0.78);
+      color: #fff; font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px;
     }
     .prod-title { font-size: 0.9rem; font-weight: 800; line-height: 1.3; margin-bottom: 4px; cursor: pointer; }
     .prod-price { font-size: 0.95rem; font-weight: 800; color: var(--text); margin-bottom: 6px; }
     .prod-tag {
-      display: inline-block; background: #f3f4f6; color: #4b5563;
-      font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
-      margin-bottom: 10px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      display: inline-block; background: #f3f4f6; color: #4b5563; font-size: 0.72rem;
+      font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-bottom: 10px;
+      max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .prod-btn {
       width: 100%; border: none; border-radius: 12px; padding: 9px 10px;
@@ -357,7 +276,7 @@
 
     <div class="admin-toolbar" id="adminToolbar">
       <button class="toolbar-btn primary" onclick="openProductModal()">+ إضافة منتج</button>
-      <button class="toolbar-btn" id="seedBtn" onclick="seedDefaultProducts()">⬆️ رفع المنتجات الافتراضية</button>
+      <button class="toolbar-btn" onclick="importBudgetPack24()">📦 استيراد حزمة 24</button>
     </div>
 
     <div class="cat-rail" id="categoryRail"></div>
@@ -556,6 +475,33 @@
       { id: 41, name: "جهاز تسجيل DVR 4 قنوات (4CH)", category: "أجهزة DVR", price: 145000, in_stock: true, stock: 10, images: [], perfume_specs: null }
     ];
 
+    const BUDGET_PACK_24 = [
+      { id: 1001, name: "مرطب شفاه يومي (Lip Balm)", category: "تجميل وعناية", price: 6000, stock: 20, in_stock: true, images: [], perfume_specs: null },
+      { id: 1002, name: "ماسك ورقي للوجه (Sheet Mask)", category: "تجميل وعناية", price: 5000, stock: 25, in_stock: true, images: [], perfume_specs: null },
+      { id: 1003, name: "لوشن مرطب لليدين بحجم حقيبة", category: "تجميل وعناية", price: 8000, stock: 18, in_stock: true, images: [], perfume_specs: null },
+      { id: 1004, name: "صابون عناية / تنظيف للبشرة", category: "تجميل وعناية", price: 7000, stock: 20, in_stock: true, images: [], perfume_specs: null },
+      { id: 1005, name: "مقشر شفاه أو مقوّي أظافر", category: "تجميل وعناية", price: 9000, stock: 15, in_stock: true, images: [], perfume_specs: null },
+      { id: 1006, name: "سيروم ترطيب صغير / عبوة اقتصادية", category: "تجميل وعناية", price: 18000, stock: 10, in_stock: true, images: [], perfume_specs: null },
+      { id: 1007, name: "واقي شمس حجم سفر", category: "تجميل وعناية", price: 16000, stock: 10, in_stock: true, images: [], perfume_specs: null },
+      { id: 1008, name: "مشط أو فرشاة فك تشابك للشعر", category: "تجميل وعناية", price: 8000, stock: 15, in_stock: true, images: [], perfume_specs: null },
+      { id: 1009, name: "عطر جيب / ميني سبراي 15–20ml", category: "عطور", price: 10000, stock: 18, in_stock: true, images: [], perfume_specs: "حجم جيب - ثبات يومي" },
+      { id: 1010, name: "دهن / مسك عطر رول أون", category: "عطور", price: 9000, stock: 20, in_stock: true, images: [], perfume_specs: "رول أون - بدون كحول" },
+      { id: 1011, name: "معطر سيارة أو خزانة", category: "عطور", price: 8000, stock: 16, in_stock: true, images: [], perfume_specs: "انتعاش سريع" },
+      { id: 1012, name: "بخاخ معطر جسم (Body Mist) صغير", category: "عطور", price: 14000, stock: 12, in_stock: true, images: [], perfume_specs: "خفيف يومي" },
+      { id: 1013, name: "كاميرا داخلية Wi-Fi اقتصادية", category: "كاميرات المراقبة", price: 32000, stock: 8, in_stock: true, images: [], perfume_specs: null },
+      { id: 1014, name: "محوّل طاقة (Power Supply / Adapter) لكاميرا", category: "كاميرات المراقبة", price: 7000, stock: 20, in_stock: true, images: [], perfume_specs: null },
+      { id: 1015, name: "وصلات BNC + DC للكاميرات (طقم)", category: "كاميرات المراقبة", price: 6000, stock: 25, in_stock: true, images: [], perfume_specs: null },
+      { id: 1016, name: "قاعدة تثبيت / علبة حماية للكاميرا", category: "كاميرات المراقبة", price: 8000, stock: 15, in_stock: true, images: [], perfume_specs: null },
+      { id: 1017, name: "مقوّي إشارة Wi-Fi جداري", category: "الراوترات والشبكات", price: 24000, stock: 10, in_stock: true, images: [], perfume_specs: null },
+      { id: 1018, name: "كيبل شبكة Cat6 جاهز (5–10 متر)", category: "الراوترات والشبكات", price: 10000, stock: 20, in_stock: true, images: [], perfume_specs: null },
+      { id: 1019, name: "فيش RJ45 شبكة (علبة/قطع)", category: "الراوترات والشبكات", price: 5000, stock: 30, in_stock: true, images: [], perfume_specs: null },
+      { id: 1020, name: "محوّل USB إلى Ethernet / شبكة", category: "الراوترات والشبكات", price: 12000, stock: 12, in_stock: true, images: [], perfume_specs: null },
+      { id: 1021, name: "مفك فحص كهرباء / طقم مفكات صغيرة", category: "العدد الكهربائية", price: 9000, stock: 15, in_stock: true, images: [], perfume_specs: null },
+      { id: 1022, name: "شريط عازل كهربائي (Tape) أصلي/جيد", category: "العدد الكهربائية", price: 4000, stock: 30, in_stock: true, images: [], perfume_specs: null },
+      { id: 1023, name: "مصباح LED شحن / إضاءة طوارئ صغيرة", category: "الإلكترونيات والإضاءة", price: 14000, stock: 12, in_stock: true, images: [], perfume_specs: null },
+      { id: 1024, name: "كيبل شحن سريع / وصلة OTG", category: "الإلكترونيات والإضاءة", price: 7000, stock: 20, in_stock: true, images: [], perfume_specs: null }
+    ];
+
     let products = [];
     let cart = JSON.parse(localStorage.getItem("cosmo_cart") || "[]");
     let savedIds = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
@@ -675,17 +621,44 @@
         const { data, error } = await supabaseClient.from("products").select("*").order("id", { ascending: false });
         if (error) throw error;
         if (data && data.length) { products = data; setSyncBadge(`متصل بقاعدة البيانات مباشرة (${data.length} منتج)`, true); }
-        else { products = DEFAULT_PRODUCTS; setSyncBadge("الجدول فارغ — استخدم رفع المنتجات الافتراضية", false); }
+        else { products = DEFAULT_PRODUCTS; setSyncBadge("الجدول فارغ — استخدم استيراد حزمة 24", false); }
       } catch { products = DEFAULT_PRODUCTS; setSyncBadge("عرض القائمة الافتراضية مؤقتاً", false); }
       renderProducts();
     }
 
-    async function seedDefaultProducts() {
+    async function importBudgetPack24() {
       if (!(await ensureAdmin())) return;
-      if (!confirm("رفع المنتجات الافتراضية إلى Supabase؟")) return;
-      const { error } = await supabaseClient.from("products").upsert(DEFAULT_PRODUCTS, { onConflict: "id" });
-      if (error) return alert(error.message);
+      if (!confirm("إضافة أو تحديث حزمة الدخل المحدود (24 منتجاً) في Supabase؟")) return;
+      const { error } = await supabaseClient
+        .from("products")
+        .upsert(BUDGET_PACK_24, { onConflict: "id" });
+      if (error) return alert("تعذر الإضافة: " + error.message);
+
+      const careSpecs = {
+        1001: "ترطيب يومي للشفاه",
+        1002: "عناية سريعة للوجه",
+        1003: "ترطيب اليدين",
+        1004: "تنظيف لطيف",
+        1005: "تقشير وعناية",
+        1006: "ترطيب عميق",
+        1007: "حماية يومية",
+        1008: "تصفيف سهل"
+      };
+      const toolSpecs = {
+        1021: "دقة للأعمال الخفيفة",
+        1022: "عزل آمن للتوصيلات"
+      };
+
+      Object.entries(careSpecs).forEach(([id, care_specs]) => {
+        localExtraSpecs[id] = { ...(localExtraSpecs[id] || {}), care_specs };
+      });
+      Object.entries(toolSpecs).forEach(([id, tool_specs]) => {
+        localExtraSpecs[id] = { ...(localExtraSpecs[id] || {}), tool_specs };
+      });
+      localStorage.setItem(EXTRA_SPECS_KEY, JSON.stringify(localExtraSpecs));
+
       await loadProducts();
+      alert("تمت إضافة حزمة الـ 24 منتجاً بنجاح.");
     }
 
     function renderProducts() {
