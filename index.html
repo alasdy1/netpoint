@@ -543,9 +543,7 @@
     };
 
     const TOP_TABS = [
-      { id: "all", label: "الرئيسية" },
-      { id: "offers", label: "التخفيضات والعروض" },
-      { id: "jump-cats", label: "الأقسام" }
+      { id: "all", label: "الرئيسية" }
     ];
 
     const CAT_TILES = [
@@ -627,12 +625,7 @@
 
       document.getElementById("tabsStrip").querySelectorAll("[data-tab]").forEach((b) => {
         b.onclick = () => {
-          const tab = b.dataset.tab;
-          if (tab === "jump-cats") {
-            document.getElementById("catsGrid").scrollIntoView({ behavior: "smooth" });
-            return;
-          }
-          state.activeTab = tab;
+          state.activeTab = b.dataset.tab;
           state.onlyFavorites = false;
           state.category = "all";
           renderTabsAndCats();
