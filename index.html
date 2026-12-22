@@ -735,12 +735,7 @@
       { key: "الإلكترونيات والإضاءة", label: "إلكترونيات", icon: "⚡" }
     ];
 
-    const DEFAULT_PRODUCTS = [
-      { id: 1, name: "راوتر TP-Link Archer AX72 Pro (Wi-Fi 6)", category: "الراوترات والشبكات", price: 145000, in_stock: true, stock: 10, images: [], perfume_specs: null, description: "راوتر Wi-Fi 6 عالي السرعة مناسب للألعاب والبث 4K." },
-      { id: 18, name: "أداة كبس فيش شبكة (Crimping Tool)", category: "العدد الكهربائية", price: 12000, in_stock: true, stock: 10, images: [], perfume_specs: null, description: "أداة متينة لكبس فيش RJ45 مع قاطعة سلك مدمجة." },
-      { id: 32, name: "كاميرا مراقبة خارجية Bullet HD/2MP", category: "كاميرات المراقبة", price: 30000, in_stock: true, stock: 10, images: [], perfume_specs: null, description: "مقاومة للمطر والغبار مع رؤية ليلية واضحة." },
-      { id: 41, name: "جهاز تسجيل DVR 4 قنوات (4CH)", category: "أجهزة DVR", price: 145000, in_stock: true, stock: 10, images: [], perfume_specs: null, description: "يدعم 4 كاميرات Full HD مع إمكانية المشاهدة عبر الهاتف." }
-    ];
+    const DEFAULT_PRODUCTS = [];
 
     const BUDGET_PACK_24 = [
       { id: 1001, name: "مرطب شفاه يومي (Lip Balm)", category: "تجميل وعناية", price: 6000, stock: 20, in_stock: true, images: [], perfume_specs: null },
@@ -1076,8 +1071,8 @@
         const { data, error } = await supabaseClient.from("products").select("*").order("id", { ascending: false });
         if (error) throw error;
         if (data && data.length) { products = data; setSyncBadge(`متصل بقاعدة البيانات مباشرة (${data.length} منتج)`, true); }
-        else { products = DEFAULT_PRODUCTS; setSyncBadge("الجدول فارغ — استخدم استيراد الحزم", false); }
-      } catch { products = DEFAULT_PRODUCTS; setSyncBadge("عرض القائمة الافتراضية مؤقتاً", false); }
+        else { products = DEFAULT_PRODUCTS; setSyncBadge("الجدول فارغ — أضف منتجاتك من الإدارة", false); }
+      } catch { products = DEFAULT_PRODUCTS; setSyncBadge("تعذر الاتصال بقاعدة البيانات حالياً", false); }
       renderProducts();
       checkDeepLinkProduct();
     }
