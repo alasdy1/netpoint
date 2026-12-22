@@ -347,6 +347,15 @@
         <input type="text" id="customerArea" placeholder="مثال: مدينة الصدر" />
       </div>
 
+      <div class="field" id="locationBox">
+        <label>الموقع (اختياري)</label>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button type="button" class="action-chip" id="requestLocationBtn" style="margin:0; white-space:nowrap;">📍 تحديد الموقع (اختياري)</button>
+          <button type="button" class="mini-btn" id="clearLocationBtn" style="display:none;">إزالة</button>
+        </div>
+        <div id="locationStatus" style="font-size:11px; color:var(--muted); margin-top:6px;">لم يتم إرفاق موقع (اختياري).</div>
+      </div>
+
       <div class="field">
         <label>طريقة الدفع (3 خيارات)</label>
         <select id="paymentMethod">
@@ -357,11 +366,10 @@
       </div>
 
       <div class="field" id="cameraServiceBox" style="display:none;">
-        <label>خيار الكاميرات (تنصيب / صيانة اختيارية)</label>
+        <label>خيار الكاميرات (تنصيب اختياري)</label>
         <select id="cameraServiceOption">
           <option value="بدون تركيب (استلام/توصيل فقط)">بدون تركيب</option>
           <option value="تنصيب وتركيب اختياري داخل بغداد">تنصيب وتركيب اختياري</option>
-          <option value="صيانة وفحص اختياري">صيانة وفحص اختياري</option>
         </select>
       </div>
 
@@ -428,6 +436,8 @@
       onlyFavorites: false
     };
 
+    let optionalLocationText = "";
+
     const formatIQD = (n) => `${Number(n || 0).toLocaleString("en-US")} د.ع`;
     const getAllInPrice = (basePrice) => {
       const price = Number(basePrice || 0);
@@ -446,6 +456,18 @@
         STORE_CONFIG.supabaseUrl
           ? `متصل بقاعدة البيانات مباشرة (${state.products.length} منتج)`
           : `متصل بالتخزين المحلي (${state.products.length} منتج)`;
+    }
+
+    function updateLocationUI() {
+      const statusEl = document.getElementById("locationStatus");
+      const clearBtn = document.getElementById("clearLocationBtn");
+      if (optionalLocationText) {
+        statusEl.textContent = `تم إرفاق الموقع: ${optionalLocationText}`;
+        clearBtn.style.display = "inline-block";
+      } else {
+        statusEl.textContent = "لم يتم إرفاق موقع (اختياري).";
+        clearBtn.style.display = "none";
+      }
     }
 
     function renderCategories() {
@@ -592,6 +614,7 @@
       document.getElementById("cameraServiceBox").style.display = hasCameraItems() ? "block" : "none";
       const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
       document.getElementById("totalLabel").textContent = formatIQD(total);
+      updateLocationUI();
     }
 
     function importPreset(items) {
@@ -614,6 +637,7 @@
         `الاسم: ${name}`,
         `الهاتف: ${phone}`,
         `المنطقة: ${area}`,
+        ...(optionalLocationText ? [`الموقع (اختياري): ${optionalLocationText}`] : []),
         `طريقة الدفع: ${payment}`,
         ...(hasCameraItems() ? [`خيار الكاميرات: ${cameraOpt}`] : []),
         "---",
@@ -626,6 +650,33 @@
 
     const openM = (id) => document.getElementById(id).classList.add("open");
     const closeM = (id) => document.getElementById(id).classList.remove("open");
+
+    document.getElementById("requestLocationBtn").onclick = () => {
+      const statusEl = document.getElementById("locationStatus");
+      if (!navigator.geolocation) {
+        statusEl.textContent = "المتصفح لا يدعم تحديد الموقع؛ يمكنك إرسال الطلب بدون موقع.";
+        return;
+      }
+      statusEl.textContent = "جاري طلب الموقع...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          optionalLocationText = `https://maps.google.com/?q=${lat},${lng}`;
+          updateLocationUI();
+        },
+        () => {
+          optionalLocationText = "";
+          statusEl.textContent = "تم تخطي الموقع (اختياري) — سيتم إرسال المنطقة فقط.";
+          document.getElementById("clearLocationBtn").style.display = "none";
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    };
+    document.getElementById("clearLocationBtn").onclick = () => {
+      optionalLocationText = "";
+      updateLocationUI();
+    };
 
     document.getElementById("openAddProductBtn").onclick = () => {
       document.getElementById("productModalTitle").textContent = "إضافة منتج — نيت بوينت";
