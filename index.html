@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>كوزمو ستور | Cosmo Store</title>
-<meta name="google-site-verification" content="WHzK6D_agUPoiKPAFFwwm00CGlf7SRxwA0DY4arojDE" />
+  <meta name="google-site-verification" content="WHzK6D_agUPoiKPAFFwwm00CGlf7SRxwA0DY4arojDE" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -139,9 +139,27 @@
     }
     .sync-badge.live { background: var(--success-bg); color: var(--success); }
 
-    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding: 0 2px; }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 12px; padding: 0 2px;
+    }
     .section-head h3 { font-size: 1.05rem; font-weight: 800; }
+    .section-actions { display: flex; align-items: center; gap: 8px; }
+    .sort-select {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 999px; padding: 5px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer; outline: none;
+    }
     .link-btn { background: none; border: none; color: var(--muted); font-size: 0.86rem; font-weight: 700; cursor: pointer; }
+
+    .cctv-banner-btn {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: linear-gradient(135deg, #1e1b4b, #312e81); color: #fff;
+      border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 12px 16px;
+      margin-bottom: 14px; cursor: pointer; width: 100%; text-align: right;
+      box-shadow: 0 4px 14px rgba(30, 27, 75, 0.15);
+    }
+    .cctv-banner-btn:hover { transform: translateY(-1px); }
+    .cctv-btn-badge { background: #ea580c; color: #fff; font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; margin-bottom: 3px; display: inline-block; }
 
     .products-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     @media (min-width: 760px) { .products-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; } }
@@ -248,6 +266,8 @@
       border: 1px solid var(--border); background: var(--surface); color: var(--text);
       border-radius: 12px; padding: 8px 12px; font-weight: 700; font-size: 0.84rem; cursor: pointer;
     }
+    .modal-actions-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .modal-actions-row .btn-secondary { flex: 1; }
     .installer-box { background: var(--primary-soft); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; }
     .cart-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
     .qty-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 800; cursor: pointer; }
@@ -255,6 +275,17 @@
     body.dark .summary-box { background: #141122; }
     .summary-line { display: flex; justify-content: space-between; font-size: 0.88rem; color: var(--muted); margin-bottom: 6px; }
     .summary-total { display: flex; justify-content: space-between; font-size: 1rem; font-weight: 800; color: var(--primary-dark); border-top: 1px solid var(--border); padding-top: 8px; }
+
+    .pill-selector { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .pill-opt {
+      flex: 1; min-width: 80px; text-align: center; border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--text); border-radius: 12px; padding: 8px 10px;
+      font-size: 0.84rem; font-weight: 700; cursor: pointer;
+    }
+    .pill-opt.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
+    .pack-items-box { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    .pack-item-line { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; margin-bottom: 6px; }
+    .pack-item-line:last-child { margin-bottom: 0; }
 
     .images-preview { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; margin-top: 8px; }
     .preview-item { position: relative; height: 72px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
@@ -313,6 +344,15 @@
 
     <div class="cat-rail" id="categoryRail"></div>
 
+    <button class="cctv-banner-btn" onclick="openCctvPackModal()">
+      <div>
+        <span class="cctv-btn-badge">خدمة ذكية 🛠️</span>
+        <h4 style="font-size:0.92rem;font-weight:800;">تجهيز باقة كاميرات المراقبة المتكاملة</h4>
+        <p style="font-size:0.76rem;opacity:0.88;margin-top:2px;">اختر عدد الكاميرات والملحقات المناسبة لمنزلك أو مكتبك فوراً</p>
+      </div>
+      <span style="font-size:1.85rem;">📹</span>
+    </button>
+
     <section class="promo-banner">
       <div class="promo-copy">
         <h2>كل ما تحتاجه في مكان واحد ✦</h2>
@@ -332,7 +372,14 @@
 
     <div class="section-head" id="productsSection">
       <h3>⚡ المنتجات المميزة (<span id="productsCount">0</span>)</h3>
-      <button class="link-btn" onclick="resetFilters()">عرض الكل ›</button>
+      <div class="section-actions">
+        <select class="sort-select" id="sortSelect" onchange="sortMode = this.value; renderProducts();">
+          <option value="newest">الأحدث</option>
+          <option value="price-asc">الأقل سعراً</option>
+          <option value="price-desc">الأعلى سعراً</option>
+        </select>
+        <button class="link-btn" onclick="resetFilters()">عرض الكل ›</button>
+      </div>
     </div>
 
     <div class="products-grid" id="productsGrid"></div>
@@ -353,6 +400,56 @@
       </div>
       <span>💬</span>
     </button>
+  </div>
+
+  <!-- CCTV Pack Builder Modal -->
+  <div class="modal-overlay" id="cctvPackModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>تجهيز باقة كاميرات المراقبة</h3>
+        <button class="close-x" onclick="closeCctvPackModal()">×</button>
+      </div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;">اختر عدد الكاميرات والملحقات المناسبة وسنجهزها لك معاً.</div>
+
+      <div class="form-group">
+        <label>عدد الكاميرات المطلوب</label>
+        <div class="pill-selector">
+          <button class="pill-opt" id="cctvCount2" onclick="setCctvPackCount(2)">2 كاميرات</button>
+          <button class="pill-opt active" id="cctvCount4" onclick="setCctvPackCount(4)">4 كاميرات</button>
+          <button class="pill-opt" id="cctvCount8" onclick="setCctvPackCount(8)">8 كاميرات</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>نوع الاستخدام / المكان</label>
+        <div class="pill-selector">
+          <button class="pill-opt active" id="cctvPlaceHome" onclick="setCctvPackPlace('منزل 🏠')">منزل 🏠</button>
+          <button class="pill-opt" id="cctvPlaceStore" onclick="setCctvPackPlace('محل 🏪')">محل 🏪</button>
+          <button class="pill-opt" id="cctvPlaceOffice" onclick="setCctvPackPlace('مكتب 🏢')">مكتب 🏢</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>محتويات الباقة المقترحة</label>
+        <div class="pack-items-box" id="cctvPackItems"></div>
+      </div>
+
+      <div class="installer-box">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:800;font-size:0.88rem;">
+          <input type="checkbox" id="cctvNeedInstaller" checked>
+          🛠️ إضافة طلب فني تركيب كاميرات في بغداد
+        </label>
+        <div class="form-hint">يتفق الفني معك على أجور التركيب حسب عدد النقاط والمسافة.</div>
+      </div>
+
+      <div class="summary-box" style="margin-top:12px;">
+        <div class="summary-line"><span>سعر الباقة التقريبي:</span><span id="cctvPackPrice">0 د.ع</span></div>
+        <div class="summary-line"><span>توصيل بغداد:</span><span>5,000 د.ع</span></div>
+        <div class="summary-total"><span>المجموع:</span><span id="cctvPackTotal">0 د.ع</span></div>
+      </div>
+
+      <button class="btn-primary" onclick="addCctvPackToCart()">🛍️ إضافة الباقة للسلة</button>
+    </div>
   </div>
 
   <!-- Admin Login Modal -->
@@ -431,6 +528,10 @@
         <strong id="galleryPrice">0 د.ع</strong>
         <span class="prod-top-badge badge-avail" id="galleryStock">متوفر</span>
       </div>
+      <div class="modal-actions-row">
+        <button type="button" class="btn-secondary" id="galleryShareBtn" onclick="shareActiveProduct()">📤 مشاركة</button>
+        <button type="button" class="btn-secondary" id="galleryCopyBtn" onclick="copyActiveProductText()">📋 نسخ التفاصيل</button>
+      </div>
       <button class="btn-primary" id="galleryAddBtn">إضافة للسلة</button>
     </div>
   </div>
@@ -454,9 +555,9 @@
         <div class="form-hint">يتم الاتفاق على أجور التركيب حسب عدد النقاط والمسافة داخل بغداد.</div>
       </div>
 
-      <div class="form-group"><label>الاسم الكامل</label><input type="text" id="customerName" placeholder="مثال: أحمد العيساوي"></div>
-      <div class="form-group"><label>رقم الهاتف</label><input type="tel" id="customerPhone" placeholder="07700000000"></div>
-      <div class="form-group"><label>العنوان داخل بغداد</label><input type="text" id="customerAddress" placeholder="المنطقة / المحلة / أقرب نقطة دالة"></div>
+      <div class="form-group"><label>الاسم الكامل</label><input type="text" id="customerName" placeholder="مثال: أحمد العيساوي" oninput="saveCustomerProfile()"></div>
+      <div class="form-group"><label>رقم الهاتف</label><input type="tel" id="customerPhone" placeholder="07700000000" oninput="saveCustomerProfile()"></div>
+      <div class="form-group"><label>العنوان داخل بغداد</label><input type="text" id="customerAddress" placeholder="المنطقة / المحلة / أقرب نقطة دالة" oninput="saveCustomerProfile()"></div>
       <div class="form-group">
         <label>الموقع الجغرافي (اختياري)</label>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -490,6 +591,7 @@
     const EXTRA_SPECS_KEY = "cosmo_extra_specs_v1";
     const SAVED_KEY = "cosmo_saved_v1";
     const THEME_KEY = "cosmo_theme_v1";
+    const CUSTOMER_KEY = "cosmo_customer_v1";
 
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       auth: { persistSession: true, autoRefreshToken: true }
@@ -562,18 +664,42 @@
     let savedIds = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
     let localExtraSpecs = JSON.parse(localStorage.getItem(EXTRA_SPECS_KEY) || "{}");
     let selectedCategory = "الكل";
+    let sortMode = "newest";
     let onlySaved = false;
     let isAdmin = false;
     let currentSession = null;
     let currentEditImages = [];
+    let activeGalleryProduct = null;
     let galleryImages = [];
     let galleryIndex = 0;
     let customerLocationUrl = "";
     let needsInstaller = false;
 
+    // CCTV Pack Builder State
+    let cctvCount = 4;
+    let cctvPlace = "منزل 🏠";
+
     const formatPrice = (n) => Number(n || 0).toLocaleString("en-US") + " د.ع";
     const getStockCount = (p) => Math.max(0, Math.floor(Number(p?.stock ?? (p?.in_stock ? 1 : 0)) || 0));
     const isAvailable = (p) => getStockCount(p) > 0 && p?.in_stock !== false;
+
+    function saveCustomerProfile() {
+      const profile = {
+        name: document.getElementById("customerName").value.trim(),
+        phone: document.getElementById("customerPhone").value.trim(),
+        address: document.getElementById("customerAddress").value.trim()
+      };
+      localStorage.setItem(CUSTOMER_KEY, JSON.stringify(profile));
+    }
+
+    function loadCustomerProfile() {
+      try {
+        const p = JSON.parse(localStorage.getItem(CUSTOMER_KEY) || "{}");
+        if (p.name) document.getElementById("customerName").value = p.name;
+        if (p.phone) document.getElementById("customerPhone").value = p.phone;
+        if (p.address) document.getElementById("customerAddress").value = p.address;
+      } catch {}
+    }
 
     function saveFavorites() {
       localStorage.setItem(SAVED_KEY, JSON.stringify(savedIds));
@@ -664,8 +790,10 @@
 
     function resetFilters() {
       selectedCategory = "الكل";
+      sortMode = "newest";
       onlySaved = false;
       document.getElementById("searchInput").value = "";
+      document.getElementById("sortSelect").value = "newest";
       document.getElementById("savedFilterBtn").classList.remove("active");
       renderCategories();
       renderProducts();
@@ -787,6 +915,10 @@
         return hay.includes(q);
       });
 
+      if (sortMode === "price-asc") list.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+      else if (sortMode === "price-desc") list.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+      else list.sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+
       document.getElementById("productsCount").textContent = list.length;
       const grid = document.getElementById("productsGrid");
       if (!list.length) {
@@ -835,9 +967,116 @@
       }).join("");
     }
 
+    // CCTV Pack Builder Logic
+    function openCctvPackModal() {
+      cctvCount = 4;
+      cctvPlace = "منزل 🏠";
+      updateCctvPackUI();
+      document.getElementById("cctvPackModal").classList.add("open");
+    }
+
+    function closeCctvPackModal() {
+      document.getElementById("cctvPackModal").classList.remove("open");
+    }
+
+    function setCctvPackCount(n) {
+      cctvCount = n;
+      document.getElementById("cctvCount2").classList.toggle("active", n === 2);
+      document.getElementById("cctvCount4").classList.toggle("active", n === 4);
+      document.getElementById("cctvCount8").classList.toggle("active", n === 8);
+      updateCctvPackUI();
+    }
+
+    function setCctvPackPlace(place) {
+      cctvPlace = place;
+      document.getElementById("cctvPlaceHome").classList.toggle("active", place.includes("منزل"));
+      document.getElementById("cctvPlaceStore").classList.toggle("active", place.includes("محل"));
+      document.getElementById("cctvPlaceOffice").classList.toggle("active", place.includes("مكتب"));
+      updateCctvPackUI();
+    }
+
+    function getCctvPackSpecs() {
+      let price = 0;
+      let items = [];
+
+      // Pricing logic based on count
+      if (cctvCount === 2) {
+        price = 105000;
+        items = [
+          "📹 2 كاميرات مراقبة HD خارجي/داخلي (Full HD 2MP)",
+          "⏺️ جهاز تسجيل DVR 4 قنوات بدقة عالية",
+          "🔌 محول طاقة رئيسي + وصلات BNC وDC",
+          "💾 هارد تخزين 500GB مخصص للمراقبة",
+          "📦 ملحقات وبوكسات حماية ضد المطر"
+        ];
+      } else if (cctvCount === 4) {
+        price = 165000;
+        items = [
+          "📹 4 كاميرات مراقبة HD خارجي/داخلي (Full HD 2MP)",
+          "⏺️ جهاز تسجيل DVR 4 قنوات بدقة Full HD",
+          "🔌 محولات طاقة وكيبلات توصيل متكاملة (BNC + DC)",
+          "💾 هارد تخزين 1TB مخصص للمراقبة",
+          "📦 ملحقات وبوكسات حماية ضد المطر"
+        ];
+      } else if (cctvCount === 8) {
+        price = 310000;
+        items = [
+          "📹 8 كاميرات مراقبة HD خارجي/داخلي (Full HD 2MP)",
+          "⏺️ جهاز تسجيل DVR 8 قنوات بدقة Full HD",
+          "🔌 وحدة توزيع طاقة (Power Supply Box) مع الملحقات",
+          "💾 هارد تخزين 2TB مخصص للمراقبة",
+          "📦 بوكسات حماية وتوصيلات متكاملة"
+        ];
+      }
+
+      return { price, items };
+    }
+
+    function updateCctvPackUI() {
+      const pack = getCctvPackSpecs();
+      const itemsEl = document.getElementById("cctvPackItems");
+      itemsEl.innerHTML = pack.items.map(it => `
+        <div class="pack-item-line">
+          <span style="color:var(--primary);">✓</span>
+          <span>${it}</span>
+        </div>
+      `).join("");
+
+      document.getElementById("cctvPackPrice").textContent = formatPrice(pack.price);
+      document.getElementById("cctvPackTotal").textContent = formatPrice(pack.price + BAGHDAD_DELIVERY_FEE);
+    }
+
+    function addCctvPackToCart() {
+      const pack = getCctvPackSpecs();
+      const installerChecked = document.getElementById("cctvNeedInstaller").checked;
+
+      // Unique identifier for the package
+      const packId = `cctv-pack-${cctvCount}-${Date.now()}`;
+      const packItem = {
+        id: packId,
+        name: `باقة كاميرات مراقبة (${cctvCount} كاميرات) - ${cctvPlace}`,
+        category: "كاميرات المراقبة",
+        price: pack.price,
+        qty: 1,
+        stock: 5,
+        isPack: true,
+        packDetails: pack.items.join(" | ")
+      };
+
+      cart.push(packItem);
+      if (installerChecked) {
+        needsInstaller = true;
+      }
+
+      saveCart();
+      closeCctvPackModal();
+      openCartModal();
+    }
+
     function openGallery(id) {
       const p = products.find(x => x.id === id);
       if (!p) return;
+      activeGalleryProduct = p;
       const imgs = getProductImages(p);
       galleryImages = imgs.length ? imgs : [""];
       galleryIndex = 0;
@@ -856,6 +1095,31 @@
       addBtn.onclick = () => { addToCart(p.id); closeGalleryModal(); };
       updateGallery();
       document.getElementById("galleryModal").classList.add("open");
+    }
+
+    function buildProductShareText(p) {
+      const spec = getSpecBadge(p);
+      return `كوزمو ستور | ${p.name}\nالسعر: ${formatPrice(p.price)}${spec ? `\nالمواصفات: ${spec}` : ""}\nللطلب عبر واتساب: https://wa.me/${WHATSAPP_NUMBER}`;
+    }
+
+    async function shareActiveProduct() {
+      if (!activeGalleryProduct) return;
+      const text = buildProductShareText(activeGalleryProduct);
+      if (navigator.share) {
+        try { await navigator.share({ title: activeGalleryProduct.name, text }); return; } catch {}
+      }
+      await copyActiveProductText();
+    }
+
+    async function copyActiveProductText() {
+      if (!activeGalleryProduct) return;
+      const text = buildProductShareText(activeGalleryProduct);
+      try {
+        await navigator.clipboard.writeText(text);
+        alert("تم نسخ تفاصيل المنتج.");
+      } catch {
+        alert(text);
+      }
     }
 
     function updateGallery() {
@@ -897,6 +1161,7 @@
     }
 
     function openCartModal() {
+      loadCustomerProfile();
       const box = document.getElementById("cartItemsContainer");
       document.getElementById("cartOrderError").style.display = "none";
       if (!cart.length) {
@@ -922,7 +1187,7 @@
         document.getElementById("cartDelivery").textContent = formatPrice(BAGHDAD_DELIVERY_FEE);
         document.getElementById("cartTotal").textContent = formatPrice(sub + BAGHDAD_DELIVERY_FEE);
       }
-      const hasCam = cart.some(i => INSTALLER_CATEGORIES.includes(i.category));
+      const hasCam = cart.some(i => INSTALLER_CATEGORIES.includes(i.category) || i.isPack);
       if (!hasCam) needsInstaller = false;
       document.getElementById("installerBox").style.display = hasCam ? "block" : "none";
       document.getElementById("needsInstallerCheckbox").checked = needsInstaller;
@@ -974,11 +1239,12 @@
       const pay = document.getElementById("paymentMethod").value;
       const err = document.getElementById("cartOrderError");
       if (!name || !phone || !addr) { err.textContent = "يرجى إدخال الاسم ورقم الهاتف والعنوان داخل بغداد."; err.style.display = "block"; return; }
+      saveCustomerProfile();
       let sub = 0;
       let msg = "مرحباً كوزمو ستور | Cosmo Store، طلب جديد:\n";
       cart.forEach(i => { const s = i.price * i.qty; sub += s; msg += `- ${i.name} (${i.qty}) = ${formatPrice(s)}\n`; });
       msg += `\nمجموع المنتجات: ${formatPrice(sub)}\nتوصيل بغداد: ${formatPrice(BAGHDAD_DELIVERY_FEE)}\nالمجموع النهائي: ${formatPrice(sub + BAGHDAD_DELIVERY_FEE)}\nالدفع: ${pay}`;
-      if (cart.some(i => INSTALLER_CATEGORIES.includes(i.category)) && needsInstaller) msg += `\nطلب منصب كاميرات: نعم`;
+      if ((cart.some(i => INSTALLER_CATEGORIES.includes(i.category)) || cart.some(i => i.isPack)) && needsInstaller) msg += `\nطلب منصب كاميرات: نعم`;
       msg += `\nالاسم: ${name}\nالهاتف: ${phone}\nالعنوان: ${addr}`;
       if (customerLocationUrl) msg += `\nالموقع: ${customerLocationUrl}`;
       window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
@@ -1100,7 +1366,7 @@
     }
 
     supabaseClient.auth.onAuthStateChange((_ev, s) => { currentSession = s; isAdmin = Boolean(s?.user?.id === ADMIN_USER_ID); applyAdminUI(); });
-    initTheme(); renderCategories(); saveCart(); syncAuthState(); loadProducts();
+    initTheme(); renderCategories(); saveCart(); loadCustomerProfile(); syncAuthState(); loadProducts();
   </script>
 </body>
 </html>
