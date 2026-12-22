@@ -52,36 +52,44 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: calc(128px + env(safe-area-inset-bottom));
+      padding-bottom: calc(136px + env(safe-area-inset-bottom));
       transition: background 0.2s, color 0.2s;
     }
 
     .app-shell { max-width: 980px; margin: 0 auto; padding: 12px 12px 28px; }
 
     .top-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
       margin-bottom: 12px; position: sticky; top: 0; z-index: 90;
-      background: rgba(246, 245, 251, 0.94); backdrop-filter: blur(10px); padding: 8px 6px;
+      background: rgba(246, 245, 251, 0.95); backdrop-filter: blur(10px); padding: 6px 4px;
     }
-    body.dark .top-bar { background: rgba(15, 13, 26, 0.94); }
-    .top-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    body.dark .top-bar { background: rgba(15, 13, 26, 0.95); }
+    .top-group { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .icon-btn {
-      width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border);
+      width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border);
       background: var(--surface); color: var(--text); display: inline-flex;
-      align-items: center; justify-content: center; cursor: pointer; font-size: 0.95rem; font-weight: 700;
+      align-items: center; justify-content: center; cursor: pointer; font-size: 0.85rem; font-weight: 700;
       flex-shrink: 0;
     }
     .icon-btn.active { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
-    .brand-center { display: flex; flex-direction: column; align-items: center; line-height: 1.05; cursor: pointer; min-width: 0; }
-    .brand-spark { color: var(--primary); font-size: 1.05rem; }
-    .brand-title { font-size: 0.98rem; font-weight: 800; color: var(--text); white-space: nowrap; }
-    .brand-sub { font-size: 0.58rem; letter-spacing: 1.2px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+    .brand-center {
+      flex: 1 1 auto; min-width: 0; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; line-height: 1.08; cursor: pointer;
+    }
+    .brand-spark { color: var(--primary); font-size: 0.95rem; }
+    .brand-title { font-size: 0.88rem; font-weight: 800; color: var(--text); white-space: nowrap; }
+    .brand-sub { font-size: 0.52rem; letter-spacing: 0.8px; color: var(--muted); font-weight: 700; white-space: nowrap; }
     .avatar-pill {
-      height: 36px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--primary-dark); font-size: 0.74rem; font-weight: 800;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+      height: 32px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--primary-dark); font-size: 0.7rem; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
     }
     .avatar-pill.admin-on { background: var(--success-bg); color: var(--success); border-color: #86efac; }
+
+    @media (max-width: 430px) {
+      .hide-xs { display: none !important; }
+      .brand-title { font-size: 0.94rem; }
+    }
 
     .search-pill {
       background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
@@ -146,11 +154,11 @@
 
     .promo-banner {
       background: linear-gradient(125deg, #5b21b6 0%, #7c3aed 55%, #a855f7 100%);
-      border-radius: 22px; padding: 16px 18px; color: #fff; display: flex;
+      border-radius: 22px; padding: 14px 16px 56px; color: #fff; display: flex;
       align-items: center; justify-content: space-between; gap: 16px;
       margin-bottom: 12px; box-shadow: 0 12px 26px rgba(91, 33, 182, 0.2);
     }
-    .promo-copy h2 { font-size: clamp(1.18rem, 3.8vw, 1.8rem); font-weight: 800; line-height: 1.25; margin-bottom: 6px; }
+    .promo-copy h2 { font-size: clamp(1.15rem, 3.8vw, 1.75rem); font-weight: 800; line-height: 1.25; margin-bottom: 6px; }
     .promo-copy p { font-size: 0.85rem; opacity: 0.94; margin-bottom: 10px; }
     .promo-cta {
       background: #fff; color: #4c1d95; border: none;
@@ -258,29 +266,29 @@
     }
 
     .dual-dock {
-      position: fixed; bottom: calc(10px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
-      width: calc(100% - 24px); max-width: 680px; z-index: 120;
-      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 8px;
+      position: fixed; bottom: calc(8px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+      width: calc(100% - 16px); max-width: 680px; z-index: 120;
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 6px;
     }
     .dock-cart {
       background: linear-gradient(135deg, #4c1d95, #6d28d9);
-      color: #fff; border: none; border-radius: 16px; padding: 9px 12px;
+      color: #fff; border: none; border-radius: 14px; padding: 7px 10px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       cursor: pointer; box-shadow: 0 12px 26px rgba(76, 29, 149, 0.3); text-align: right;
     }
-    .dock-cart strong { display: block; font-size: 0.82rem; font-weight: 800; }
-    .dock-cart span { display: block; font-size: 0.76rem; opacity: 0.92; }
+    .dock-cart strong { display: block; font-size: 0.8rem; font-weight: 800; }
+    .dock-cart span { display: block; font-size: 0.74rem; opacity: 0.92; }
     .dock-wa {
       background: linear-gradient(135deg, var(--wa-dark), var(--wa));
-      color: #fff; border: none; border-radius: 16px; padding: 9px 12px;
+      color: #fff; border: none; border-radius: 14px; padding: 7px 10px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       cursor: pointer; box-shadow: 0 12px 26px rgba(21, 128, 61, 0.28); text-align: right;
     }
-    .dock-wa strong { display: block; font-size: 0.78rem; font-weight: 800; }
-    .dock-wa span { display: block; font-size: 0.72rem; opacity: 0.95; }
+    .dock-wa strong { display: block; font-size: 0.76rem; font-weight: 800; }
+    .dock-wa span { display: block; font-size: 0.7rem; opacity: 0.95; }
 
     .toast-bar {
-      position: fixed; bottom: calc(82px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(20px);
+      position: fixed; bottom: calc(78px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(20px);
       background: #18181b; color: #fff; padding: 10px 16px; border-radius: 999px;
       display: flex; align-items: center; gap: 12px; font-size: 0.84rem; font-weight: 700;
       box-shadow: 0 10px 25px rgba(0,0,0,0.25); z-index: 300;
@@ -381,7 +389,7 @@
   <div class="app-shell">
     <header class="top-bar">
       <div class="top-group">
-        <button class="icon-btn" title="بحث" onclick="document.getElementById('searchInput').focus()">🔍</button>
+        <button class="icon-btn hide-xs" title="بحث" onclick="document.getElementById('searchInput').focus()">🔍</button>
         <button class="icon-btn" id="savedFilterBtn" title="المحفوظات" onclick="toggleSavedFilter()">🔖</button>
         <button class="icon-btn" id="themeToggleBtn" title="تبديل الثيم" onclick="toggleTheme()">🌙</button>
       </div>
@@ -393,7 +401,7 @@
       </div>
 
       <div class="top-group">
-        <button class="icon-btn" title="تحديث القائمة" onclick="loadProducts()">🔔</button>
+        <button class="icon-btn hide-xs" title="تحديث القائمة" onclick="loadProducts()">🔔</button>
         <button class="avatar-pill" id="adminBtn" onclick="handleAdminClick()">🔒 الإدارة</button>
         <button class="icon-btn" id="logoutBtn" style="display:none;" title="خروج" onclick="logoutAdmin()">↪</button>
       </div>
