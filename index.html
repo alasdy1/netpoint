@@ -288,7 +288,7 @@
 
     <div class="search-pill">
       <span>🔍</span>
-      <input type="text" id="searchInput" placeholder="ابحث عن عطور، عناية، كاميرات، عدد..." oninput="renderProducts()">
+      <input type="text" id="searchInput" placeholder="ابحث عن عطور، عناية، مكتبة، كاميرات، عدد..." oninput="renderProducts()">
     </div>
 
     <div class="info-strip">
@@ -300,6 +300,7 @@
     <div class="admin-toolbar" id="adminToolbar">
       <button class="toolbar-btn primary" onclick="openProductModal()">+ إضافة منتج</button>
       <button class="toolbar-btn" onclick="importBudgetPack24()">📦 استيراد حزمة 24</button>
+      <button class="toolbar-btn" onclick="importStationeryPack12()">📚 استيراد المكتبة والقرطاسية</button>
     </div>
 
     <div class="cat-rail" id="categoryRail"></div>
@@ -307,13 +308,13 @@
     <section class="promo-banner">
       <div class="promo-copy">
         <h2>كل ما تحتاجه في مكان واحد ✦</h2>
-        <p>عطور • عناية • أمن وتقنيات — توصيل بغداد 5,000 د.ع</p>
+        <p>عطور • عناية • مكتبة وقرطاسية • أمن وتقنيات — توصيل بغداد 5,000 د.ع</p>
         <button class="promo-cta" onclick="scrollToProducts()">تسوق الآن</button>
       </div>
       <div class="promo-visual">
         <div class="promo-chip">🧴</div>
+        <div class="promo-chip">📚</div>
         <div class="promo-chip">📷</div>
-        <div class="promo-chip">🔧</div>
       </div>
     </section>
 
@@ -371,6 +372,7 @@
           <select id="prodCat" onchange="toggleCategorySpecsFields()">
             <option value="عطور">عطور</option>
             <option value="تجميل وعناية">تجميل وعناية</option>
+            <option value="المكتبة والقرطاسية">المكتبة والقرطاسية</option>
             <option value="كاميرات المراقبة">كاميرات المراقبة</option>
             <option value="أجهزة DVR">أجهزة DVR</option>
             <option value="العدد الكهربائية">العدد الكهربائية</option>
@@ -385,6 +387,10 @@
         <div class="form-group" id="careSpecsGroup" style="display:none;">
           <label>تفاصيل العناية (care_specs)</label>
           <input type="text" id="prodCareSpecs" placeholder="مثال: ترطيب وعناية للبشرة">
+        </div>
+        <div class="form-group" id="studySpecsGroup" style="display:none;">
+          <label>تفاصيل الدراسة والملازم (study_specs)</label>
+          <input type="text" id="prodStudySpecs" placeholder="مثال: A4 - 200 ورقة / جامعة">
         </div>
         <div class="form-group" id="toolSpecsGroup" style="display:none;">
           <label>مواصفات العدد (tool_specs)</label>
@@ -485,6 +491,7 @@
       { key: "الكل", label: "عروض", icon: "🔥" },
       { key: "عطور", label: "عطور", icon: "🧴" },
       { key: "تجميل وعناية", label: "عناية", icon: "💄" },
+      { key: "المكتبة والقرطاسية", label: "المكتبة والقرطاسية", icon: "📚" },
       { key: "كاميرات المراقبة", label: "كاميرات", icon: "📷" },
       { key: "أجهزة DVR", label: "DVR", icon: "⏺️" },
       { key: "العدد الكهربائية", label: "أدوات", icon: "🔧" },
@@ -524,6 +531,21 @@
       { id: 1022, name: "شريط عازل كهربائي (Tape) أصلي/جيد", category: "العدد الكهربائية", price: 4000, stock: 30, in_stock: true, images: [], perfume_specs: null },
       { id: 1023, name: "مصباح LED شحن / إضاءة طوارئ صغيرة", category: "الإلكترونيات والإضاءة", price: 14000, stock: 12, in_stock: true, images: [], perfume_specs: null },
       { id: 1024, name: "كيبل شحن سريع / وصلة OTG", category: "الإلكترونيات والإضاءة", price: 7000, stock: 20, in_stock: true, images: [], perfume_specs: null }
+    ];
+
+    const STATIONERY_PACK_12 = [
+      { id: 1025, name: "دفتر جامعي سلك A4 (200 ورقة)", category: "المكتبة والقرطاسية", price: 6000, stock: 25, in_stock: true, images: [], perfume_specs: null },
+      { id: 1026, name: "ملازم وأوراق طباعة A4 (رزمة 500 ورقة)", category: "المكتبة والقرطاسية", price: 11000, stock: 20, in_stock: true, images: [], perfume_specs: null },
+      { id: 1027, name: "علبة أقلام جاف أزرق/أسود (12 قلم)", category: "المكتبة والقرطاسية", price: 5000, stock: 30, in_stock: true, images: [], perfume_specs: null },
+      { id: 1028, name: "أقلام رصاص HB + ممحاة وبراية", category: "المكتبة والقرطاسية", price: 4000, stock: 30, in_stock: true, images: [], perfume_specs: null },
+      { id: 1029, name: "أقلام تحديد فسفورية (طقم 4 أو 6 ألوان)", category: "المكتبة والقرطاسية", price: 6000, stock: 20, in_stock: true, images: [], perfume_specs: null },
+      { id: 1030, name: "ملفات حفظ وملازم شفافة (L-Folder / Sleeves)", category: "المكتبة والقرطاسية", price: 5000, stock: 25, in_stock: true, images: [], perfume_specs: null },
+      { id: 1031, name: "دفاتر ملاحظات لاصقة (Sticky Notes)", category: "المكتبة والقرطاسية", price: 4000, stock: 25, in_stock: true, images: [], perfume_specs: null },
+      { id: 1032, name: "آلة حاسبة علمية للطلاب", category: "المكتبة والقرطاسية", price: 18000, stock: 12, in_stock: true, images: [], perfume_specs: null },
+      { id: 1033, name: "مسطرة هندسية / فرجار دراسي", category: "المكتبة والقرطاسية", price: 5000, stock: 18, in_stock: true, images: [], perfume_specs: null },
+      { id: 1034, name: "دباسة مكتبية + علبة دبابيس", category: "المكتبة والقرطاسية", price: 7000, stock: 15, in_stock: true, images: [], perfume_specs: null },
+      { id: 1035, name: "صمغ / شريط لاصق شفاف للمكتبة", category: "المكتبة والقرطاسية", price: 3000, stock: 35, in_stock: true, images: [], perfume_specs: null },
+      { id: 1036, name: "حقيبة أو حافظة ملازم مقاومة للماء", category: "المكتبة والقرطاسية", price: 16000, stock: 10, in_stock: true, images: [], perfume_specs: null }
     ];
 
     let products = [];
@@ -577,6 +599,11 @@
       return (p.care_specs || localExtraSpecs[String(p.id)]?.care_specs || "").trim();
     }
 
+    function getStudySpecs(p) {
+      if (p?.category !== "المكتبة والقرطاسية") return "";
+      return (p.study_specs || localExtraSpecs[String(p.id)]?.study_specs || "").trim();
+    }
+
     function getToolSpecs(p) {
       if (p?.category !== "العدد الكهربائية") return "";
       return (p.tool_specs || localExtraSpecs[String(p.id)]?.tool_specs || "").trim();
@@ -585,6 +612,7 @@
     function getSpecBadge(p) {
       if (p?.category === "عطور" && p.perfume_specs) return p.perfume_specs;
       if (p?.category === "تجميل وعناية") return getCareSpecs(p);
+      if (p?.category === "المكتبة والقرطاسية") return getStudySpecs(p);
       if (p?.category === "العدد الكهربائية") return getToolSpecs(p);
       return p?.category || "";
     }
@@ -665,7 +693,7 @@
         const { data, error } = await supabaseClient.from("products").select("*").order("id", { ascending: false });
         if (error) throw error;
         if (data && data.length) { products = data; setSyncBadge(`متصل بقاعدة البيانات مباشرة (${data.length} منتج)`, true); }
-        else { products = DEFAULT_PRODUCTS; setSyncBadge("الجدول فارغ — استخدم استيراد حزمة 24", false); }
+        else { products = DEFAULT_PRODUCTS; setSyncBadge("الجدول فارغ — استخدم استيراد الحزم", false); }
       } catch { products = DEFAULT_PRODUCTS; setSyncBadge("عرض القائمة الافتراضية مؤقتاً", false); }
       renderProducts();
     }
@@ -673,9 +701,7 @@
     async function importBudgetPack24() {
       if (!(await ensureAdmin())) return;
       if (!confirm("إضافة أو تحديث حزمة الدخل المحدود (24 منتجاً) في Supabase؟")) return;
-      const { error } = await supabaseClient
-        .from("products")
-        .upsert(BUDGET_PACK_24, { onConflict: "id" });
+      const { error } = await supabaseClient.from("products").upsert(BUDGET_PACK_24, { onConflict: "id" });
       if (error) return alert("تعذر الإضافة: " + error.message);
 
       const careSpecs = {
@@ -684,16 +710,30 @@
       };
       const toolSpecs = { 1021: "دقة للأعمال الخفيفة", 1022: "عزل آمن للتوصيلات" };
 
-      Object.entries(careSpecs).forEach(([id, care_specs]) => {
-        localExtraSpecs[id] = { ...(localExtraSpecs[id] || {}), care_specs };
-      });
-      Object.entries(toolSpecs).forEach(([id, tool_specs]) => {
-        localExtraSpecs[id] = { ...(localExtraSpecs[id] || {}), tool_specs };
-      });
+      Object.entries(careSpecs).forEach(([id, care_specs]) => { localExtraSpecs[id] = { ...(localExtraSpecs[id] || {}), care_specs }; });
+      Object.entries(toolSpecs).forEach(([id, tool_specs]) => { localExtraSpecs[id] = { ...(localExtraSpecs[id] || {}), tool_specs }; });
       localStorage.setItem(EXTRA_SPECS_KEY, JSON.stringify(localExtraSpecs));
 
       await loadProducts();
       alert("تمت إضافة حزمة الـ 24 منتجاً بنجاح.");
+    }
+
+    async function importStationeryPack12() {
+      if (!(await ensureAdmin())) return;
+      if (!confirm("إضافة أو تحديث حزمة المكتبة والقرطاسية (12 منتجاً) في Supabase؟")) return;
+      const { error } = await supabaseClient.from("products").upsert(STATIONERY_PACK_12, { onConflict: "id" });
+      if (error) return alert("تعذر الإضافة: " + error.message);
+
+      const studySpecs = {
+        1025: "A4 - 200 ورقة",
+        1026: "A4 - 80gsm",
+        1032: "مناسبة للثانوية والجامعة"
+      };
+      Object.entries(studySpecs).forEach(([id, study_specs]) => { localExtraSpecs[id] = { ...(localExtraSpecs[id] || {}), study_specs }; });
+      localStorage.setItem(EXTRA_SPECS_KEY, JSON.stringify(localExtraSpecs));
+
+      await loadProducts();
+      alert("تمت إضافة حزمة المكتبة والقرطاسية بنجاح.");
     }
 
     function renderProducts() {
@@ -701,7 +741,7 @@
       const list = products.filter(p => {
         if (onlySaved && !savedIds.includes(p.id)) return false;
         if (selectedCategory !== "الكل" && p.category !== selectedCategory) return false;
-        const hay = `${p.name} ${p.category} ${p.perfume_specs || ""} ${getCareSpecs(p)} ${getToolSpecs(p)}`.toLowerCase();
+        const hay = `${p.name} ${p.category} ${p.perfume_specs || ""} ${getCareSpecs(p)} ${getStudySpecs(p)} ${getToolSpecs(p)}`.toLowerCase();
         return hay.includes(q);
       });
 
@@ -795,7 +835,11 @@
         if (existing.qty >= maxStock) return alert(`الكمية المتوفرة ${maxStock} فقط.`);
         existing.qty += 1;
       } else {
-        cart.push({ id: p.id, name: p.name, category: p.category, price: p.price, qty: 1, stock: maxStock, perfume_specs: p.perfume_specs || null, care_specs: getCareSpecs(p) || null, tool_specs: getToolSpecs(p) || null });
+        cart.push({
+          id: p.id, name: p.name, category: p.category, price: p.price, qty: 1, stock: maxStock,
+          perfume_specs: p.perfume_specs || null, care_specs: getCareSpecs(p) || null,
+          study_specs: getStudySpecs(p) || null, tool_specs: getToolSpecs(p) || null
+        });
       }
       saveCart();
     }
@@ -892,6 +936,7 @@
       const cat = document.getElementById("prodCat").value;
       document.getElementById("perfumeSpecsGroup").style.display = cat === "عطور" ? "block" : "none";
       document.getElementById("careSpecsGroup").style.display = cat === "تجميل وعناية" ? "block" : "none";
+      document.getElementById("studySpecsGroup").style.display = cat === "المكتبة والقرطاسية" ? "block" : "none";
       document.getElementById("toolSpecsGroup").style.display = cat === "العدد الكهربائية" ? "block" : "none";
     }
 
@@ -909,6 +954,7 @@
       document.getElementById("prodCat").value = "عطور";
       document.getElementById("prodPerfumeSpecs").value = "";
       document.getElementById("prodCareSpecs").value = "";
+      document.getElementById("prodStudySpecs").value = "";
       document.getElementById("prodToolSpecs").value = "";
       document.getElementById("prodPrice").value = "";
       document.getElementById("prodQty").value = "1";
@@ -927,6 +973,7 @@
       document.getElementById("prodCat").value = p.category;
       document.getElementById("prodPerfumeSpecs").value = p.perfume_specs || "";
       document.getElementById("prodCareSpecs").value = getCareSpecs(p);
+      document.getElementById("prodStudySpecs").value = getStudySpecs(p);
       document.getElementById("prodToolSpecs").value = getToolSpecs(p);
       document.getElementById("prodPrice").value = p.price;
       document.getElementById("prodQty").value = String(getStockCount(p));
@@ -982,6 +1029,7 @@
         if (savedId !== "") {
           localExtraSpecs[String(savedId)] = {
             care_specs: cat === "تجميل وعناية" ? document.getElementById("prodCareSpecs").value.trim() : "",
+            study_specs: cat === "المكتبة والقرطاسية" ? document.getElementById("prodStudySpecs").value.trim() : "",
             tool_specs: cat === "العدد الكهربائية" ? document.getElementById("prodToolSpecs").value.trim() : ""
           };
           localStorage.setItem(EXTRA_SPECS_KEY, JSON.stringify(localExtraSpecs));
