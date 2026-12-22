@@ -20,13 +20,19 @@
       --whatsapp-2: #22c55e;
     }
 
+    /* ثيم النهاري الأزرق النظيف — نيت بوينت */
+    body.clean-blue-light,
     body.light-theme {
-      --bg: #f6f3fa;
+      --bg: #eef2f7;
       --surface: #ffffff;
-      --surface-2: #efe8f7;
-      --text: #1b1229;
-      --muted: #5d536d;
-      --border: rgba(27, 18, 41, 0.14);
+      --surface-2: #e2e8f0;
+      --purple: #2563eb;
+      --purple-bright: #3b82f6;
+      --purple-soft: rgba(59, 130, 246, 0.16);
+      --border: rgba(15, 23, 42, 0.10);
+      --text: #0f172a;
+      --muted: #475569;
+      background: #eef2f7;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -40,10 +46,86 @@
       min-height: 100vh;
     }
 
-    body:not(.light-theme) {
+    body:not(.clean-blue-light):not(.light-theme) {
       background:
         radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.36) 0%, transparent 45%),
         linear-gradient(180deg, #130724 0%, #07030e 100%);
+    }
+
+    body.clean-blue-light .icon-circle,
+    body.clean-blue-light .search-box,
+    body.clean-blue-light .info-strip,
+    body.clean-blue-light .action-chip,
+    body.clean-blue-light .card,
+    body.clean-blue-light .sticky-bar,
+    body.light-theme .icon-circle,
+    body.light-theme .search-box,
+    body.light-theme .info-strip,
+    body.light-theme .action-chip,
+    body.light-theme .card,
+    body.light-theme .sticky-bar {
+      background: #ffffff;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    body.clean-blue-light .admin-pill,
+    body.light-theme .admin-pill {
+      background: linear-gradient(180deg, #dcfce7, #bbf7d0);
+      color: #166534;
+      border-color: rgba(22, 101, 52, 0.25);
+    }
+
+    body.clean-blue-light .db-pill,
+    body.light-theme .db-pill {
+      background: #e2e8f0;
+      color: #334155;
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+
+    body.clean-blue-light .cat-icon,
+    body.light-theme .cat-icon {
+      background: #ffffff;
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+
+    body.clean-blue-light .cat-item.active,
+    body.light-theme .cat-item.active {
+      color: #0f172a;
+    }
+
+    body.clean-blue-light .cat-item.active .cat-icon,
+    body.light-theme .cat-item.active .cat-icon {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+    }
+
+    body.clean-blue-light .banner-main,
+    body.light-theme .banner-main {
+      background: linear-gradient(135deg, #4338ca 0%, #3b82f6 60%, #6366f1 100%);
+    }
+
+    body.clean-blue-light .prod-box,
+    body.light-theme .prod-box {
+      background: #f8fafc;
+      border-color: rgba(15, 23, 42, 0.06);
+    }
+
+    body.clean-blue-light .prod-price,
+    body.light-theme .prod-price {
+      color: #1d4ed8;
+    }
+
+    body.clean-blue-light .action-chip.primary,
+    body.clean-blue-light .add-full-btn,
+    body.light-theme .action-chip.primary,
+    body.light-theme .add-full-btn {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #ffffff;
+    }
+
+    body.clean-blue-light .cart-btn,
+    body.light-theme .cart-btn {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
     }
 
     .app { max-width: 540px; margin: 0 auto; padding: 12px 14px 24px; }
@@ -72,10 +154,10 @@
       place-items: center;
       cursor: pointer;
     }
-    body.light-theme .icon-circle { background: var(--surface); }
 
     .brand-center { text-align: center; line-height: 1.05; }
     .brand-spark { font-size: 11px; color: #c084fc; }
+    body.clean-blue-light .brand-spark { color: #2563eb; }
     .brand-ar { font-size: 20px; font-weight: 900; }
     .brand-en { font-size: 9px; letter-spacing: 2.2px; color: var(--muted); }
 
@@ -90,7 +172,6 @@
       gap: 10px;
       margin-bottom: 10px;
     }
-    body.light-theme .search-box { background: var(--surface); }
     .search-box input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 14px; }
 
     .info-strip {
@@ -105,7 +186,6 @@
       text-align: center;
       margin-bottom: 10px;
     }
-    body.light-theme .info-strip { background: var(--surface); }
 
     .actions-wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 12px; }
     .action-chip {
@@ -118,7 +198,6 @@
       font-weight: 800;
       cursor: pointer;
     }
-    body.light-theme .action-chip { background: var(--surface); }
     .action-chip.primary { background: linear-gradient(135deg, #7c3aed, #9333ea); border-color: transparent; color: #fff; }
 
     .categories-strip { display: flex; gap: 12px; overflow-x: auto; padding: 6px 2px 12px; scrollbar-width: none; }
@@ -145,6 +224,7 @@
       color: #fff;
     }
     .banner-btn { margin-top: 10px; border: 0; border-radius: 14px; padding: 9px 18px; background: #fff; color: #2e1065; font-weight: 900; font-size: 12px; cursor: pointer; }
+    body.clean-blue-light .banner-btn { color: #1e3a8a; }
 
     .db-pill {
       display: block;
@@ -174,9 +254,9 @@
       flex-direction: column;
       position: relative;
     }
-    body.light-theme .card { background: var(--surface); }
     .card-top-badges { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 6px; }
     .fav-btn { width: 32px; height: 32px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, 0.08); color: #f8fafc; cursor: pointer; font-size: 15px; }
+    body.clean-blue-light .fav-btn { background: #f1f5f9; color: #0f172a; }
     .stock-badge { font-size: 10px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: rgba(20, 83, 45, 0.75); color: #86efac; border: 1px solid rgba(74, 222, 128, 0.35); }
     .stock-badge.hot { background: rgba(124, 45, 18, 0.75); color: #fdba74; border-color: rgba(251, 146, 60, 0.35); }
 
@@ -218,10 +298,10 @@
       cursor: pointer;
     }
     .mini-btn.del { color: #fca5a5; border-color: rgba(248, 113, 113, 0.25); }
+    body.clean-blue-light .mini-btn.del { color: #dc2626; border-color: rgba(220, 38, 38, 0.25); }
     .empty-box { grid-column: 1 / -1; background: var(--surface); border: 1px dashed var(--border); border-radius: 18px; padding: 24px 16px; text-align: center; }
 
     .sticky-bar { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(10, 5, 20, 0.94); backdrop-filter: blur(12px); border-top: 1px solid var(--border); padding: 10px 14px 14px; z-index: 40; }
-    body.light-theme .sticky-bar { background: rgba(255, 255, 255, 0.96); }
     .sticky-inner { max-width: 540px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .wa-btn, .cart-btn { border: 0; border-radius: 18px; color: #fff; padding: 11px 14px; text-align: right; cursor: pointer; }
     .wa-btn { background: linear-gradient(135deg, var(--green-bright), var(--whatsapp-2)); }
@@ -241,7 +321,7 @@
     .qty-box button { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; }
   </style>
 </head>
-<body>
+<body class="clean-blue-light">
   <div class="app">
     <header class="topbar">
       <div class="top-group">
@@ -255,7 +335,7 @@
         <div class="brand-en">NET POINT</div>
       </div>
       <div class="top-group">
-        <button class="icon-circle" id="themeToggleBtn" title="تبديل الثيم">☀️</button>
+        <button class="icon-circle" id="themeToggleBtn" title="تبديل الثيم">🌙</button>
         <button class="icon-circle" id="favFilterBtn" title="المفضلة">♡</button>
         <button class="icon-circle" id="focusSearchBtn" title="بحث">🔍</button>
       </div>
@@ -423,7 +503,7 @@
     ];
 
     const DEFAULT_PRODUCTS = [];
-    const STORAGE_KEYS = { products: "netpoint_products_v1", cart: "netpoint_cart_v1", favorites: "netpoint_favorites_v1" };
+    const STORAGE_KEYS = { products: "netpoint_products_v1", cart: "netpoint_cart_v1", favorites: "netpoint_favorites_v1", theme: "netpoint_theme" };
 
     const state = {
       products: JSON.parse(localStorage.getItem(STORAGE_KEYS.products) || "null") ?? [...DEFAULT_PRODUCTS],
@@ -447,6 +527,14 @@
       const d = String(local || "").replace(/\D/g, "");
       return d.startsWith("07") ? "964" + d.slice(1) : d;
     };
+
+    function applySavedTheme() {
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || "clean-blue-light";
+      const isLight = savedTheme === "clean-blue-light";
+      document.body.classList.toggle("clean-blue-light", isLight);
+      document.body.classList.toggle("light-theme", isLight);
+      document.getElementById("themeToggleBtn").textContent = isLight ? "🌙" : "☀️";
+    }
 
     function persist() {
       localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(state.products));
@@ -691,8 +779,9 @@
     document.getElementById("focusSearchBtn").onclick = () => document.getElementById("searchInput").focus();
     document.getElementById("alertsBtn").onclick = () => document.getElementById("lowStockBtn").click();
     document.getElementById("themeToggleBtn").onclick = () => {
-      const light = document.body.classList.toggle("light-theme");
-      document.getElementById("themeToggleBtn").textContent = light ? "🌙" : "☀️";
+      const isLight = !document.body.classList.contains("clean-blue-light");
+      localStorage.setItem(STORAGE_KEYS.theme, isLight ? "clean-blue-light" : "dark");
+      applySavedTheme();
     };
     document.getElementById("openCartBtn").onclick = () => { renderCartModal(); openM("cartModal"); };
     document.getElementById("quickWhatsappBtn").onclick = () => state.cart.length ? sendWa() : window.open(`https://wa.me/${toWaPhone(STORE_CONFIG.whatsapp)}`, "_blank", "noopener,noreferrer");
@@ -733,6 +822,7 @@
     document.querySelectorAll("[data-close]").forEach((b) => b.onclick = () => closeM(b.dataset.close));
     document.querySelectorAll(".backdrop").forEach((b) => b.onclick = (e) => { if (e.target === b) b.classList.remove("open"); });
 
+    applySavedTheme();
     renderCategories();
     renderProducts();
     renderCartBar();
